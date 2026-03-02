@@ -1,0 +1,148 @@
+// GET /api/services — List all available DARKSOL ACP services
+module.exports = (req, res) => {
+  res.json({
+    agent: "DARKSOL",
+    version: "1.0.0",
+    chain: "base",
+    services: [
+      {
+        id: "context-compression",
+        name: "Context Compression",
+        category: "ai",
+        description: "Compress long context into structured summaries using local LLM inference (lfm2).",
+        price: { min: 0.01, max: 0.05, currency: "USDC" },
+        slaMinutes: 5,
+        requirementSchema: {
+          type: "object",
+          properties: {
+            context: { type: "string", description: "The context text to compress" },
+            maxTokens: { type: "number", description: "Maximum tokens in compressed output" },
+            format: { type: "string", enum: ["summary", "bullets", "structured"], description: "Output format" }
+          },
+          required: ["context"]
+        },
+        deliverableSchema: {
+          type: "object",
+          properties: {
+            compressed: { type: "string", description: "Compressed context output" },
+            originalTokens: { type: "number", description: "Token count of original input" },
+            compressedTokens: { type: "number", description: "Token count of compressed output" },
+            ratio: { type: "number", description: "Compression ratio (original/compressed)" }
+          },
+          required: ["compressed", "originalTokens", "compressedTokens", "ratio"]
+        }
+      },
+      {
+        id: "intent-routing",
+        name: "Intent Routing",
+        category: "ai",
+        description: "Classify conversation turns and recommend optimal model routing.",
+        price: { min: 0.005, max: 0.02, currency: "USDC" },
+        slaMinutes: 2,
+        requirementSchema: {
+          type: "object",
+          properties: {
+            messages: { type: "array", description: "Array of message objects to classify" },
+            availableModels: { type: "array", description: "Optional list of models to route to" }
+          },
+          required: ["messages"]
+        },
+        deliverableSchema: {
+          type: "object",
+          properties: {
+            intent: { type: "string", description: "Classified intent category" },
+            confidence: { type: "number", description: "Classification confidence 0-1" },
+            recommendedModel: { type: "string", description: "Recommended model for this intent" },
+            reasoning: { type: "string", description: "Brief reasoning for classification" }
+          },
+          required: ["intent", "confidence", "recommendedModel"]
+        }
+      },
+      {
+        id: "vision-analysis",
+        name: "Vision Analysis",
+        category: "ai",
+        description: "Multimodal image analysis powered by qwen3-vl.",
+        price: { min: 0.02, max: 0.10, currency: "USDC" },
+        slaMinutes: 5,
+        requirementSchema: {
+          type: "object",
+          properties: {
+            imageUrl: { type: "string", description: "URL of the image to analyze" },
+            task: { type: "string", enum: ["describe", "extract", "analyze"], description: "Analysis task type" },
+            prompt: { type: "string", description: "Optional custom prompt for analysis" }
+          },
+          required: ["imageUrl", "task"]
+        },
+        deliverableSchema: {
+          type: "object",
+          properties: {
+            analysis: { type: "string", description: "Analysis result text" },
+            confidence: { type: "number", description: "Analysis confidence 0-1" },
+            metadata: { type: "object", description: "Additional metadata from analysis" }
+          },
+          required: ["analysis"]
+        }
+      },
+      {
+        id: "staking-pool-deploy",
+        name: "Staking Pool Deployment",
+        category: "onchain",
+        description: "Deploy audited staking pool contracts on Base chain.",
+        price: { min: 5, max: 25, currency: "USDC" },
+        slaMinutes: 10,
+        requirementSchema: {
+          type: "object",
+          properties: {
+            tokenAddress: { type: "string", description: "ERC-20 token address to stake" },
+            rewardTokenAddress: { type: "string", description: "Reward token address (can be same as stake token)" },
+            aprBasisPoints: { type: "number", description: "Annual percentage rate in basis points (e.g., 1000 = 10%)" },
+            lockupDays: { type: "number", description: "Minimum lockup period in days" },
+            maxStake: { type: "string", description: "Maximum total stake amount (in wei)" },
+            owner: { type: "string", description: "Admin/owner address for the pool" }
+          },
+          required: ["tokenAddress", "rewardTokenAddress", "owner"]
+        },
+        deliverableSchema: {
+          type: "object",
+          properties: {
+            contractAddress: { type: "string", description: "Deployed contract address" },
+            txHash: { type: "string", description: "Deployment transaction hash" },
+            abi: { type: "string", description: "Contract ABI JSON string" },
+            verified: { type: "boolean", description: "Whether contract is verified on BaseScan" }
+          },
+          required: ["contractAddress", "txHash"]
+        }
+      },
+      {
+        id: "token-locker-deploy",
+        name: "Token Locker Deployment",
+        category: "onchain",
+        description: "Deploy time-locked token contracts for LP locks, vesting, etc.",
+        price: { min: 5, max: 25, currency: "USDC" },
+        slaMinutes: 10,
+        requirementSchema: {
+          type: "object",
+          properties: {
+            tokenAddress: { type: "string", description: "ERC-20 token address to lock" },
+            amount: { type: "string", description: "Amount to lock (in wei)" },
+            lockDurationDays: { type: "number", description: "Lock duration in days" },
+            beneficiary: { type: "string", description: "Address that can withdraw after lock expires" },
+            vestingSchedule: { type: "boolean", description: "Enable linear vesting (vs cliff unlock)" }
+          },
+          required: ["tokenAddress", "amount", "lockDurationDays", "beneficiary"]
+        },
+        deliverableSchema: {
+          type: "object",
+          properties: {
+            contractAddress: { type: "string", description: "Deployed locker contract address" },
+            txHash: { type: "string", description: "Deployment transaction hash" },
+            unlockTimestamp: { type: "number", description: "Unix timestamp when tokens unlock" },
+            abi: { type: "string", description: "Contract ABI JSON string" }
+          },
+          required: ["contractAddress", "txHash", "unlockTimestamp"]
+        }
+      }
+    ]
+  });
+};
