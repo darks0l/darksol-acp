@@ -30,9 +30,9 @@ module.exports = (req, res) => {
       'Refund address support',
     ],
     defaults: {
-      tickerFrom: 'eth',
+      tickerFrom: 'usdc',
       networkFrom: 'base',
-      note: 'If tickerFrom/networkFrom are omitted on order, API defaults to ETH on Base.',
+      note: 'If tickerFrom/networkFrom are omitted on order, API defaults to USDC on Base.',
     },
     endpoints: {
       catalog: 'GET /api/cards/catalog',

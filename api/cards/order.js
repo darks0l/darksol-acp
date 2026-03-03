@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
   }
 
   const { provider, amount, email, tickerFrom, networkFrom, refundAddress } = req.body || {};
-  const effectiveTickerFrom = (tickerFrom || 'eth').toLowerCase();
+  const effectiveTickerFrom = (tickerFrom || 'usdc').toLowerCase();
   const effectiveNetworkFrom = (networkFrom || 'base').toLowerCase();
 
   // Validate provider
