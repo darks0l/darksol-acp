@@ -112,6 +112,23 @@
         </div>
 
         <div class="service-card fade-in">
+          <div class="service-icon">📡</div>
+          <div class="service-badge infra">INFRA</div>
+          <h3>Price Oracle Endpoint</h3>
+          <p>We create a dedicated live price API for any token on Base. Reads directly from DEX router contracts onchain — no third-party APIs, no rate limits. You get a permanent GET endpoint returning real-time USD price.</p>
+          <div class="service-meta">
+            <span class="meta-item">⚡ SLA: 15 min</span>
+            <span class="meta-item">💰 $2 - $10</span>
+          </div>
+          <div class="schema-preview">
+            <div class="schema-label">Input</div>
+            <code>{ tokenAddress, pairAddress?, dex?, quoteAsset? }</code>
+            <div class="schema-label">Output</div>
+            <code>{ endpointUrl, samplePrice, tokenSymbol, dex }</code>
+          </div>
+        </div>
+
+        <div class="service-card fade-in">
           <div class="service-icon">🔒</div>
           <div class="service-badge onchain">ONCHAIN</div>
           <h3>Staking Pool Deployment</h3>

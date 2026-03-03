@@ -1,5 +1,5 @@
 // POST /api/jobs/submit — Accept job requests (ACP webhook or direct)
-const SERVICES = ['context-compression', 'intent-routing', 'vision-analysis', 'staking-pool-deploy', 'token-locker-deploy'];
+const SERVICES = ['context-compression', 'intent-routing', 'vision-analysis', 'price-oracle-endpoint', 'staking-pool-deploy', 'token-locker-deploy'];
 
 module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return res.status(200).end();

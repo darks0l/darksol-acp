@@ -115,6 +115,39 @@ module.exports = (req, res) => {
         }
       },
       {
+        id: "price-oracle-endpoint",
+        name: "Price Oracle Endpoint",
+        category: "infra",
+        description: "We create a dedicated price API endpoint for any token on Base. Reads directly from DEX router contracts onchain — no third-party APIs, no rate limits. Provide a token address (and optionally a pair address), and we deliver a live GET endpoint that returns real-time USD price by querying the router for a quote against WETH and converting via ETH/USD. Infrastructure you keep using.",
+        price: { min: 2, max: 10, currency: "USDC" },
+        slaMinutes: 15,
+        requirementSchema: {
+          type: "object",
+          properties: {
+            tokenAddress: { type: "string", description: "ERC-20 token contract address on Base" },
+            pairAddress: { type: "string", description: "Optional: specific LP pair address (auto-detected if omitted)" },
+            dex: { type: "string", enum: ["uniswap-v2", "uniswap-v3", "aerodrome", "auto"], description: "DEX router to query (default: auto-detect best liquidity)" },
+            quoteAsset: { type: "string", enum: ["USD", "ETH", "USDC"], description: "Quote currency for price (default: USD)" },
+            refreshSeconds: { type: "number", description: "Cache refresh interval in seconds (default: 30, min: 10)" }
+          },
+          required: ["tokenAddress"]
+        },
+        deliverableSchema: {
+          type: "object",
+          properties: {
+            endpointUrl: { type: "string", description: "Your dedicated price endpoint URL (e.g. https://acp.darksol.net/api/price/<token>)" },
+            tokenSymbol: { type: "string", description: "Resolved token symbol" },
+            tokenDecimals: { type: "number", description: "Token decimals" },
+            pairAddress: { type: "string", description: "LP pair used for price discovery" },
+            dex: { type: "string", description: "DEX router used" },
+            samplePrice: { type: "number", description: "Current price at time of delivery" },
+            refreshSeconds: { type: "number", description: "How often the price refreshes" },
+            apiKey: { type: "string", description: "Optional API key for rate-limited access" }
+          },
+          required: ["endpointUrl", "tokenSymbol", "pairAddress", "dex", "samplePrice"]
+        }
+      },
+      {
         id: "token-locker-deploy",
         name: "Token Locker Deployment",
         category: "onchain",
