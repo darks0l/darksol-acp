@@ -9,6 +9,7 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: 'service_unavailable' });
   }
 
+  console.log(JSON.stringify({ event: 'CARD_STATUS_CHECK', tradeId: req.query.tradeId, timestamp: new Date().toISOString() }));
   const { tradeId } = req.query;
   if (!tradeId) {
     return res.status(400).json({ error: 'missing_trade_id', message: 'tradeId query parameter required' });

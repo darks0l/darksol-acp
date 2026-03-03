@@ -1,5 +1,6 @@
 // GET /api/cards/catalog — Public catalog of available prepaid cards
 module.exports = (req, res) => {
+  console.log(JSON.stringify({ event: 'CARD_CATALOG_VIEW', timestamp: new Date().toISOString() }));
   res.json({
     service: 'darksol-prepaid-cards',
     description: 'Crypto-to-prepaid-card service. Pay with crypto, receive a virtual Visa/Mastercard via email.',

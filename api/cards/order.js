@@ -71,6 +71,21 @@ module.exports = async (req, res) => {
       });
     }
 
+    // Structured order log — searchable in Vercel Logs
+    const markupAmount = +(amountNum * (CARD_MARKUP / 100)).toFixed(2);
+    console.log(JSON.stringify({
+      event: 'CARD_ORDER',
+      tradeId: data.trade_id,
+      amount: amountNum,
+      markup: markupAmount,
+      provider: provider,
+      ticker: data.ticker_from,
+      network: data.network_from,
+      email: email.replace(/(.{2}).*(@.*)/, '$1***$2'), // redacted
+      status: data.status,
+      timestamp: new Date().toISOString(),
+    }));
+
     // Return only safe fields — no API keys, no internal data
     res.json({
       success: true,
