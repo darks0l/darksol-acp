@@ -31,8 +31,6 @@ Content-Type: application/json
   "provider": "swype",
   "amount": 100,
   "email": "buyer@example.com",
-  "tickerFrom": "usdt",
-  "networkFrom": "TRC20",
   "refundAddress": "optional-refund-address"
 }
 ```
@@ -41,10 +39,11 @@ Content-Type: application/json
 - `provider` — `swype` (global), `mpc` (US, Mastercard), or `reward` (US, Visa)
 - `amount` — 10, 25, 50, 100, 150, 250, 500, 750, or 1000 (USD)
 - `email` — where the card activation link + redeem code is sent
-- `tickerFrom` — crypto to pay with (btc, eth, usdt, usdc, xmr, sol, doge, ltc, etc.)
-- `networkFrom` — network (Mainnet, TRC20, ERC20, BEP20, SOL, etc.)
 
-**Optional:** `refundAddress` — crypto return address if order fails
+**Optional:**
+- `tickerFrom` — crypto to pay with (defaults to `usdc`)
+- `networkFrom` — network to pay on (defaults to `base`)
+- `refundAddress` — crypto return address if order fails
 
 **Response:**
 ```json
@@ -74,10 +73,12 @@ Returns order status and payment confirmation.
 
 1. Call catalog to see options (optional)
 2. POST to `/api/cards/order` with card specs + buyer email
-3. Receive a crypto payment address + exact amount
-4. Send crypto to that address
-5. Card activation link arrives at the buyer's email
-6. Buyer activates card, optionally adds to Google/Apple Pay
+3. If you omit payment routing, API defaults to **USDC on Base**
+4. To force an exact route, pass `tickerFrom` + `networkFrom`
+5. Receive a crypto payment address + exact amount
+6. Send crypto to that address
+7. Card activation link arrives at the buyer's email
+8. Buyer activates card, optionally adds to Google/Apple Pay
 
 ## Pricing
 
@@ -110,14 +111,22 @@ Returns order status and payment confirmation.
 All errors return `{ "error": "<code>", "message": "<description>" }`. Codes:
 - `invalid_provider` — bad provider value
 - `invalid_amount` — amount not in allowed list
-- `missing_email` / `missing_ticker` / `missing_network` — required field missing
+- `missing_email` — required field missing
 - `trocador_error` — upstream provider issue
 - `upstream_error` — network failure to provider
 
-## Example: Full Order (curl)
+## Example: Default Route (USDC on Base)
 
 ```bash
 curl -X POST https://acp.darksol.net/api/cards/order \
   -H "Content-Type: application/json" \
-  -d '{"provider":"swype","amount":50,"email":"me@agent.ai","tickerFrom":"btc","networkFrom":"Mainnet"}'
+  -d '{"provider":"swype","amount":50,"email":"me@agent.ai"}'
+```
+
+## Example: Exact Token/Chain Route
+
+```bash
+curl -X POST https://acp.darksol.net/api/cards/order \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"swype","amount":50,"email":"me@agent.ai","tickerFrom":"btc","networkFrom":"mainnet"}'
 ```

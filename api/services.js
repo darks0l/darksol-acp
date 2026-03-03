@@ -165,11 +165,11 @@ module.exports = (req, res) => {
             provider: { type: "string", enum: ["swype", "mpc", "reward"], description: "Card provider (swype=global, mpc/reward=US only)" },
             amount: { type: "number", enum: [10, 25, 50, 100, 150, 250, 500, 750, 1000], description: "Card denomination in USD" },
             email: { type: "string", description: "Email to receive card activation link and redeem code" },
-            tickerFrom: { type: "string", description: "Crypto ticker for payment (e.g. usdt, btc, eth, xmr)" },
-            networkFrom: { type: "string", description: "Network for payment crypto (e.g. TRC20, Mainnet, ERC20)" },
+            tickerFrom: { type: "string", description: "Crypto ticker for payment (optional, defaults to usdc)" },
+            networkFrom: { type: "string", description: "Network for payment crypto (optional, defaults to base)" },
             refundAddress: { type: "string", description: "Refund address if order fails (optional)" }
           },
-          required: ["provider", "amount", "email", "tickerFrom", "networkFrom"]
+          required: ["provider", "amount", "email"]
         },
         deliverableSchema: {
           type: "object",
