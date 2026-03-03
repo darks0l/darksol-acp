@@ -29,6 +29,11 @@ module.exports = (req, res) => {
       'Google Pay & Apple Pay compatible',
       'Refund address support',
     ],
+    defaults: {
+      tickerFrom: 'eth',
+      networkFrom: 'base',
+      note: 'If tickerFrom/networkFrom are omitted on order, API defaults to ETH on Base.',
+    },
     endpoints: {
       catalog: 'GET /api/cards/catalog',
       order: 'POST /api/cards/order',

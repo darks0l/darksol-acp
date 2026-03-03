@@ -24,6 +24,8 @@ module.exports = async (req, res) => {
   }
 
   const { provider, amount, email, tickerFrom, networkFrom, refundAddress } = req.body || {};
+  const effectiveTickerFrom = (tickerFrom || 'eth').toLowerCase();
+  const effectiveNetworkFrom = (networkFrom || 'base').toLowerCase();
 
   // Validate provider
   const apiProvider = PROVIDERS[provider];
@@ -45,16 +47,14 @@ module.exports = async (req, res) => {
 
   // Validate required fields
   if (!email) return res.status(400).json({ error: 'missing_email', message: 'Email required for card delivery' });
-  if (!tickerFrom) return res.status(400).json({ error: 'missing_ticker', message: 'Payment crypto ticker required (e.g. usdt, btc)' });
-  if (!networkFrom) return res.status(400).json({ error: 'missing_network', message: 'Payment network required (e.g. TRC20, Mainnet)' });
 
   // Build Trocador API URL
   const url = new URL(`${TROCADOR_BASE}/order_prepaidcard`);
   url.searchParams.set('api_key', apiKey);
   url.searchParams.set('provider', apiProvider);
   url.searchParams.set('currency_code', 'USD');
-  url.searchParams.set('ticker_from', tickerFrom);
-  url.searchParams.set('network_from', networkFrom);
+  url.searchParams.set('ticker_from', effectiveTickerFrom);
+  url.searchParams.set('network_from', effectiveNetworkFrom);
   url.searchParams.set('amount', amountNum);
   url.searchParams.set('email', email);
   url.searchParams.set('card_markup', CARD_MARKUP);
