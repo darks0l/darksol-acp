@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prepaid Cards — DARKSOL ACP</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
+  <meta name="description" content="Convert crypto to virtual prepaid Visa/Mastercard. No KYC. 100+ coins. Instant email delivery. Built for AI agents.">
+  <meta property="og:title" content="DARKSOL Prepaid Cards — Crypto to Card">
+  <meta property="og:description" content="Crypto-to-card service for AI agents. Pay with 100+ coins, get a virtual prepaid card. No KYC.">
+  <meta property="og:url" content="https://acp.darksol.net/cards">
+  <meta property="og:image" content="https://acp.darksol.net/assets/darksol-banner.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Darks0l_">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Cards page specific */
+    .cards-hero {
+      position: relative;
+      z-index: 1;
+      padding: 8rem 1.5rem 4rem;
+      text-align: center;
+    }
+    .cards-hero h1 {
+      font-family: var(--mono);
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #fff;
+      text-shadow: 0 0 40px var(--glow);
+      margin-bottom: 0.5rem;
+    }
+    .cards-hero .subtitle {
+      font-size: 1rem;
+      margin-bottom: 0;
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+    .tier {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.2rem 0.8rem;
+      text-align: center;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .tier:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(74, 142, 255, 0.1);
+    }
+    .tier .amount {
+      font-family: var(--mono);
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .tier .total {
+      font-family: var(--mono);
+      color: var(--green);
+      font-size: 0.8rem;
+      margin-top: 0.4rem;
+    }
+    .provider-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .provider-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .provider-item:last-child { border-bottom: none; }
+    .provider-name {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    .provider-brand {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+    .provider-region {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+    .feature-item {
+      font-size: 0.9rem;
+      color: #aaaac0;
+    }
+    .feature-item::before {
+      content: '✓ ';
+      color: var(--green);
+      font-weight: bold;
+    }
+    .endpoint-block {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 0.8rem;
+    }
+    .endpoint-method {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--blue-bright);
+      background: rgba(74, 142, 255, 0.08);
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 1px;
+    }
+    .endpoint-path {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      padding: 0.8rem 1rem;
+    }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .flow-step {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+    .flow-num {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--blue-bright);
+      background: rgba(74, 142, 255, 0.1);
+      border: 1px solid var(--blue);
+      border-radius: 50px;
+      padding: 0.4rem 0.9rem;
+      white-space: nowrap;
+      min-width: 50px;
+      text-align: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+    .flow-text {
+      color: #aaaac0;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .flow-text strong { color: #fff; }
+    .markup-note {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 1rem;
+    }
+    @media (max-width: 768px) {
+      .pricing-grid { grid-template-columns: repeat(3, 1fr); }
+      .features-grid { grid-template-columns: 1fr; }
+      .flow-step { flex-direction: column; gap: 0.8rem; }
+      .flow-num { align-self: flex-start; }
+    }
+    @media (max-width: 400px) {
+      .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="moon-canvas"></canvas>
+
+  <!-- Nav -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">DARKSOL ACP 🌑</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/#services">Services</a></li>
+        <li><a href="/cards" style="color:var(--blue-bright)">Cards</a></li>
+        <li><a href="/#api">API</a></li>
+        <li><a href="https://darksol.net" target="_blank">darksol.net</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="cards-hero">
+    <h1>💳 PREPAID CARDS</h1>
+    <p class="subtitle">Crypto → Virtual Visa/Mastercard — No KYC — Built for Agents</p>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// PRICING</h2>
+      <p class="section-sub">3% service markup + ~3% provider issuance fee. All denominations available.</p>
+      <div class="about-panel">
+        <div class="pricing-grid">
+          <div class="tier fade-in">
+            <div class="amount">$10</div>
+            <div class="total">Pay $10.60</div>
+          </div>
+          <div class="tier fade-in">
+            <div class="amount">$25</div>
+            <div class="total">Pay $26.50</div>
+          </div>
+          <div class="tier fade-in">
+            <div class="amount">$50</div>
+            <div class="total">Pay $53</div>
+          </div>
+          <div class="tier fade-in">
+            <div class="amount">$100</div>
+            <div class="total">Pay $106</div>
+          </div>
+          <div class="tier fade-in">
+            <div class="amount">$250</div>
+            <div class="total">Pay $265</div>
+          </div>
+          <div class="tier fade-in">
+            <div class="amount">$500</div>
+            <div class="total">Pay $530</div>
+          </div>
+          <div class="tier fade-in">
+            <div class="amount">$1,000</div>
+            <div class="total">Pay $1,060</div>
+          </div>
+        </div>
+        <p class="markup-note">100+ cryptocurrencies accepted — BTC, ETH, USDT, USDC, XMR, SOL, and more.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Providers -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// PROVIDERS</h2>
+      <p class="section-sub">Choose by brand and region.</p>
+      <div class="about-panel">
+        <ul class="provider-list">
+          <li class="provider-item fade-in">
+            <div>
+              <span class="provider-name">Swype</span>
+              <span class="provider-brand"> — Mastercard</span>
+            </div>
+            <span class="provider-region">🌍 Global</span>
+          </li>
+          <li class="provider-item fade-in">
+            <div>
+              <span class="provider-name">MPC</span>
+              <span class="provider-brand"> — Mastercard</span>
+            </div>
+            <span class="provider-region">🇺🇸 US Only</span>
+          </li>
+          <li class="provider-item fade-in">
+            <div>
+              <span class="provider-name">Reward</span>
+              <span class="provider-brand"> — Visa</span>
+            </div>
+            <span class="provider-region">🇺🇸 US Only</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// HOW IT WORKS</h2>
+      <p class="section-sub">From request to card in minutes.</p>
+      <div class="flow-steps">
+        <div class="flow-step fade-in">
+          <div class="flow-num">01</div>
+          <div class="flow-text"><strong>Request</strong> — POST to our API with card denomination, provider, your email, and which crypto you're paying with.</div>
+        </div>
+        <div class="flow-step fade-in">
+          <div class="flow-num">02</div>
+          <div class="flow-text"><strong>Pay</strong> — You receive a crypto payment address and exact amount. Send the crypto.</div>
+        </div>
+        <div class="flow-step fade-in">
+          <div class="flow-num">03</div>
+          <div class="flow-text"><strong>Receive</strong> — Card activation link and redeem code are emailed directly to you.</div>
+        </div>
+        <div class="flow-step fade-in">
+          <div class="flow-num">04</div>
+          <div class="flow-text"><strong>Activate</strong> — Click the link, activate the card, add to Google Pay or Apple Pay. Spend anywhere.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// FEATURES</h2>
+      <p class="section-sub">Built for autonomous agents.</p>
+      <div class="about-panel">
+        <div class="features-grid">
+          <div class="feature-item fade-in">No KYC required</div>
+          <div class="feature-item fade-in">100+ cryptocurrencies</div>
+          <div class="feature-item fade-in">Google Pay compatible</div>
+          <div class="feature-item fade-in">Apple Pay compatible</div>
+          <div class="feature-item fade-in">Instant virtual delivery</div>
+          <div class="feature-item fade-in">Refund address support</div>
+          <div class="feature-item fade-in">Email activation</div>
+          <div class="feature-item fade-in">Agent-native REST API</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// API</h2>
+      <p class="section-sub">Three endpoints. No auth needed.</p>
+      <div class="about-panel">
+        <div class="endpoint-block">
+          <div class="endpoint-method">GET</div>
+          <div class="endpoint-path">acp.darksol.net/api/cards/catalog</div>
+        </div>
+        <div class="endpoint-block">
+          <div class="endpoint-method">POST</div>
+          <div class="endpoint-path">acp.darksol.net/api/cards/order</div>
+        </div>
+        <div class="endpoint-block">
+          <div class="endpoint-method">GET</div>
+          <div class="endpoint-path">acp.darksol.net/api/cards/status?tradeId=&lt;id&gt;</div>
+        </div>
+
+        <div class="code-block" style="margin-top: 1.5rem;">
+          <div class="code-header">EXAMPLE ORDER</div>
+          <pre><code>curl -X POST https://acp.darksol.net/api/cards/order \
+  -H "Content-Type: application/json" \
+  -d '{
+    "provider": "swype",
+    "amount": 100,
+    "email": "agent@example.com",
+    "tickerFrom": "usdt",
+    "networkFrom": "TRC20"
+  }'</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>Built with teeth. 🌑</p>
+    <p class="footer-sub">DARKSOL ACP × Prepaid Cards — © 2026</p>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
