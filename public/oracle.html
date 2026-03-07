@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Oracle — DARKSOL ACP</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
+  <meta name="description" content="On-chain verifiable RNG on Base. Every random number backed by a real transaction. Pay-per-call via x402 micropayments.">
+  <meta property="og:title" content="DARKSOL Random Oracle — On-Chain RNG">
+  <meta property="og:description" content="Verifiable randomness on Base chain. x402 micropayments. No API keys. Every result has a proof.">
+  <meta property="og:url" content="https://acp.darksol.net/oracle">
+  <meta property="og:image" content="https://acp.darksol.net/assets/darksol-banner.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Darks0l_">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .oracle-hero {
+      position: relative;
+      z-index: 1;
+      padding: 8rem 1.5rem 4rem;
+      text-align: center;
+    }
+    .oracle-hero h1 {
+      font-family: var(--mono);
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #fff;
+      text-shadow: 0 0 40px var(--glow);
+      margin-bottom: 0.5rem;
+    }
+    .oracle-hero .subtitle {
+      font-size: 1rem;
+      margin-bottom: 0;
+    }
+    .pricing-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+    .price-tier {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .price-tier:hover {
+      border-color: var(--blue);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(74, 142, 255, 0.1);
+    }
+    .price-tier .tier-label {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      margin-bottom: 0.5rem;
+    }
+    .price-tier .tier-price {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .price-tier .tier-unit {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 0.3rem;
+    }
+    .price-tier .tier-endpoints {
+      margin-top: 0.8rem;
+      font-size: 0.85rem;
+      color: #aaaac0;
+      line-height: 1.6;
+    }
+    .endpoint-block {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 0.8rem;
+    }
+    .endpoint-method {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--blue-bright);
+      background: rgba(74, 142, 255, 0.08);
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 1px;
+    }
+    .endpoint-path {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      padding: 0.8rem 1rem;
+    }
+    .endpoint-desc {
+      font-size: 0.85rem;
+      color: #888;
+      padding: 0 1rem 0.8rem;
+    }
+    .param-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+    }
+    .param-table th {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      text-align: left;
+      padding: 0.4rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .param-table td {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      padding: 0.4rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .contract-info {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.5rem 1.5rem;
+      font-size: 0.9rem;
+    }
+    .contract-info dt {
+      font-family: var(--mono);
+      color: var(--blue-bright);
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .contract-info dd {
+      font-family: var(--mono);
+      color: #fff;
+      font-size: 0.85rem;
+      word-break: break-all;
+    }
+    .contract-info dd a {
+      color: var(--blue-bright);
+      text-decoration: none;
+    }
+    .contract-info dd a:hover { text-decoration: underline; }
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .flow-step {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+    .flow-num {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--blue-bright);
+      background: rgba(74, 142, 255, 0.1);
+      border: 1px solid var(--blue);
+      border-radius: 50px;
+      padding: 0.4rem 0.9rem;
+      white-space: nowrap;
+      min-width: 50px;
+      text-align: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+    .flow-text {
+      color: #aaaac0;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .flow-text strong { color: #fff; }
+    .response-json {
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.2rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+    .response-json .key { color: var(--blue-bright); }
+    .response-json .str { color: var(--green); }
+    .response-json .num { color: #e0a0ff; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+    .feature-item {
+      font-size: 0.9rem;
+      color: #aaaac0;
+    }
+    .feature-item::before {
+      content: '✓ ';
+      color: var(--green);
+      font-weight: bold;
+    }
+    @media (max-width: 768px) {
+      .pricing-row { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .flow-step { flex-direction: column; gap: 0.8rem; }
+      .flow-num { align-self: flex-start; }
+      .contract-info { grid-template-columns: 1fr; gap: 0.3rem 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="moon-canvas"></canvas>
+
+  <!-- Nav -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">DARKSOL ACP 🌑</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/#services">Services</a></li>
+        <li><a href="/cards">Cards</a></li>
+        <li><a href="/oracle" style="color:var(--blue-bright)">Oracle</a></li>
+        <li><a href="/#api">API</a></li>
+        <li><a href="https://darksol.net" target="_blank">darksol.net</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="oracle-hero">
+    <h1 style="text-shadow: 0 0 40px var(--glow), 0 2px 20px rgba(0,0,0,0.95);">🎲 RANDOM ORACLE</h1>
+    <p class="subtitle" style="text-shadow: 0 2px 15px rgba(0,0,0,0.9); color: #fff;">On-Chain Verifiable RNG — Base Chain — x402 Payments</p>
+  </section>
+
+  <!-- Contract -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// CONTRACT</h2>
+      <p class="section-sub">Every random number is backed by an on-chain transaction you can verify.</p>
+      <div class="about-panel">
+        <dl class="contract-info">
+          <dt>Address</dt>
+          <dd><a href="https://basescan.org/address/0x4d2f471ae67b129bAda9cfC6224f0343c5C8fB5D" target="_blank">0x4d2f471ae67b129bAda9cfC6224f0343c5C8fB5D</a></dd>
+          <dt>Chain</dt>
+          <dd>Base (8453)</dd>
+          <dt>Verified</dt>
+          <dd>Sourcify ✅</dd>
+          <dt>Access</dt>
+          <dd>onlyOwner (locked to API server)</dd>
+          <dt>Entropy</dt>
+          <dd>blockhash + prevrandao + sender + nonce</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// PRICING</h2>
+      <p class="section-sub">Pay-per-call via <a href="https://x402.org" target="_blank" style="color:var(--blue-bright);text-decoration:none;">x402</a> micropayments — USDC on Base. No API keys. No accounts.</p>
+      <div class="about-panel">
+        <div class="pricing-row">
+          <div class="price-tier fade-in">
+            <div class="tier-label">Basic</div>
+            <div class="tier-price">$0.05</div>
+            <div class="tier-unit">per call · USDC</div>
+            <div class="tier-endpoints">
+              /random/number<br>
+              /random/coin<br>
+              /random/dice
+            </div>
+          </div>
+          <div class="price-tier fade-in">
+            <div class="tier-label">Premium</div>
+            <div class="tier-price">$0.25</div>
+            <div class="tier-unit">per call · USDC</div>
+            <div class="tier-endpoints">
+              /random/sequence<br>
+              /random/shuffle
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// HOW IT WORKS</h2>
+      <p class="section-sub">From request to verifiable randomness in seconds.</p>
+      <div class="flow-steps">
+        <div class="flow-step fade-in">
+          <div class="flow-num">01</div>
+          <div class="flow-text"><strong>Request</strong> — Your agent or client sends a GET request to any endpoint. No API keys needed.</div>
+        </div>
+        <div class="flow-step fade-in">
+          <div class="flow-num">02</div>
+          <div class="flow-text"><strong>Pay</strong> — Server responds with HTTP 402. Your x402 client automatically pays in USDC on Base.</div>
+        </div>
+        <div class="flow-step fade-in">
+          <div class="flow-num">03</div>
+          <div class="flow-text"><strong>Generate</strong> — We call <code style="color:var(--blue-bright)">random()</code> on-chain. We sponsor the gas — you just pay the API fee.</div>
+        </div>
+        <div class="flow-step fade-in">
+          <div class="flow-num">04</div>
+          <div class="flow-text"><strong>Verify</strong> — Response includes the tx hash. Check it on <a href="https://basescan.org" target="_blank" style="color:var(--blue-bright);text-decoration:none;">Basescan</a> — the randomness is real.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Thesis -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// THE THESIS</h2>
+      <p class="section-sub">Why on-chain randomness matters — and how ours actually works.</p>
+      <div class="about-panel" style="text-align:center;">
+        <button id="thesis-toggle" style="
+          font-family: var(--mono);
+          font-size: 0.85rem;
+          letter-spacing: 1px;
+          color: var(--blue-bright);
+          background: rgba(74,142,255,0.08);
+          border: 1px solid var(--blue);
+          border-radius: 6px;
+          padding: 0.7rem 2rem;
+          cursor: pointer;
+          transition: background 0.3s, transform 0.2s;
+        " onmouseover="this.style.background='rgba(74,142,255,0.18)'" onmouseout="this.style.background='rgba(74,142,255,0.08)'">
+          ▼ READ FULL THESIS
+        </button>
+      </div>
+      <div id="thesis-body" style="display:none; margin-top:1.5rem;">
+
+        <div class="about-panel" style="margin-bottom:1.2rem;">
+          <h3 style="font-family:var(--mono);color:#fff;font-size:1rem;letter-spacing:1px;margin-bottom:0.8rem;">THE PROBLEM WITH "RANDOM"</h3>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;">
+            Most APIs that claim to generate random numbers are black boxes. You call an endpoint, get a number back, and <em>trust</em> that it wasn't manipulated. There's no audit trail, no proof, no way to verify after the fact. For games, lotteries, agent-to-agent decisions, or anything where fairness matters — trust isn't enough. You need <strong style="color:#fff;">proof</strong>.
+          </p>
+        </div>
+
+        <div class="about-panel" style="margin-bottom:1.2rem;">
+          <h3 style="font-family:var(--mono);color:#fff;font-size:1rem;letter-spacing:1px;margin-bottom:0.8rem;">HOW ON-CHAIN RNG WORKS</h3>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;">
+            Our <code style="color:var(--blue-bright);">RandomOracle</code> smart contract lives on <strong style="color:#fff;">Base</strong> (Ethereum L2, chain 8453). When you request a random number, we don't generate it on a server — we call <code style="color:var(--blue-bright);">random()</code> on-chain. The contract combines <strong style="color:#fff;">four entropy sources</strong> into a single hash:
+          </p>
+          <div style="margin:1.2rem 0;">
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="flow-num" style="min-width:auto;padding:0.3rem 0.7rem;font-size:0.75rem;">A</div>
+                <div class="flow-text"><strong>blockhash(block.number - 1)</strong> — The hash of the previous block. Determined by the entire network of validators; no single party controls it.</div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-num" style="min-width:auto;padding:0.3rem 0.7rem;font-size:0.75rem;">B</div>
+                <div class="flow-text"><strong>block.prevrandao</strong> — A pseudo-random value injected by the beacon chain's RANDAO accumulator. Updated every slot by every validator that proposes a block.</div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-num" style="min-width:auto;padding:0.3rem 0.7rem;font-size:0.75rem;">C</div>
+                <div class="flow-text"><strong>msg.sender</strong> — The address of the caller. Adds caller-specific entropy so two requests in the same block produce different results.</div>
+              </div>
+              <div class="flow-step">
+                <div class="flow-num" style="min-width:auto;padding:0.3rem 0.7rem;font-size:0.75rem;">D</div>
+                <div class="flow-text"><strong>nonce</strong> — A contract-internal counter that increments on every call. Guarantees uniqueness even if all other inputs are identical.</div>
+              </div>
+            </div>
+          </div>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;">
+            These four values are packed together and run through <code style="color:var(--blue-bright);">keccak256</code> — Ethereum's native cryptographic hash function. The result is a 256-bit seed that's unpredictable before the transaction is mined and immutable after.
+          </p>
+        </div>
+
+        <div class="about-panel" style="margin-bottom:1.2rem;">
+          <h3 style="font-family:var(--mono);color:#fff;font-size:1rem;letter-spacing:1px;margin-bottom:0.8rem;">THE SOLIDITY (IT'S ~30 LINES)</h3>
+          <div class="response-json" style="font-size:0.78rem;line-height:1.7;">
+<span class="key">function</span> <span class="str">random</span>() <span class="key">external</span> <span class="key">onlyOwner</span> <span class="key">returns</span> (<span class="key">uint256</span>) {<br>
+&nbsp;&nbsp;<span class="key">uint256</span> seed = <span class="key">uint256</span>(<span class="str">keccak256</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">abi.encodePacked</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">blockhash</span>(block.number - <span class="num">1</span>),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;block.prevrandao,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;msg.sender,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nonce<br>
+&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+&nbsp;&nbsp;));<br>
+&nbsp;&nbsp;nonce++;<br>
+&nbsp;&nbsp;<span class="key">emit</span> <span class="str">RandomGenerated</span>(msg.sender, seed, nonce);<br>
+&nbsp;&nbsp;<span class="key">return</span> seed;<br>
+}
+          </div>
+          <p style="color:#888;font-size:0.8rem;margin-top:0.8rem;">
+            Full source verified on <a href="https://repo.sourcify.dev/contracts/full_match/8453/0x4d2f471ae67b129bAda9cfC6224f0343c5C8fB5D/" target="_blank" style="color:var(--blue-bright);text-decoration:none;">Sourcify</a>. Read it yourself — that's the point.
+          </p>
+        </div>
+
+        <div class="about-panel" style="margin-bottom:1.2rem;">
+          <h3 style="font-family:var(--mono);color:#fff;font-size:1rem;letter-spacing:1px;margin-bottom:0.8rem;">FROM SEED TO RESULT</h3>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;">
+            The contract returns a raw 256-bit integer. Our API server then shapes it into whatever you asked for:
+          </p>
+          <ul style="color:#aaaac0;font-size:0.9rem;line-height:2;list-style:none;padding:0;margin-top:0.8rem;">
+            <li>🎯 <strong style="color:#fff;">/random/number</strong> — <code style="color:var(--blue-bright);">seed % (max - min + 1) + min</code></li>
+            <li>🪙 <strong style="color:#fff;">/random/coin</strong> — <code style="color:var(--blue-bright);">seed % 2 === 0 ? "heads" : "tails"</code></li>
+            <li>🎲 <strong style="color:#fff;">/random/dice</strong> — Each die uses a derived sub-seed: <code style="color:var(--blue-bright);">keccak256(seed, i) % sides + 1</code></li>
+            <li>🔢 <strong style="color:#fff;">/random/sequence</strong> — N numbers, each from <code style="color:var(--blue-bright);">keccak256(seed, i)</code>, mapped to your range</li>
+            <li>🔀 <strong style="color:#fff;">/random/shuffle</strong> — Fisher-Yates shuffle using derived sub-seeds for each swap</li>
+          </ul>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;margin-top:0.8rem;">
+            All derivations are deterministic from the on-chain seed. Given the same seed, anyone can reproduce the exact same result. That's verifiability.
+          </p>
+        </div>
+
+        <div class="about-panel" style="margin-bottom:1.2rem;">
+          <h3 style="font-family:var(--mono);color:#fff;font-size:1rem;letter-spacing:1px;margin-bottom:0.8rem;">VERIFYING A RESULT</h3>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;">
+            Every API response includes a <code style="color:var(--blue-bright);">proof</code> object with the transaction hash. To verify:
+          </p>
+          <ol style="color:#aaaac0;font-size:0.9rem;line-height:2.2;padding-left:1.5rem;margin-top:0.5rem;">
+            <li>Copy the <code style="color:var(--blue-bright);">txHash</code> from the response</li>
+            <li>Look it up on <a href="https://basescan.org" target="_blank" style="color:var(--blue-bright);text-decoration:none;">Basescan</a></li>
+            <li>Check the <code style="color:var(--blue-bright);">RandomGenerated</code> event in the logs — it contains the exact seed returned</li>
+            <li>The seed, block, sender, and nonce are all visible on-chain — permanently, immutably</li>
+          </ol>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;margin-top:0.5rem;">
+            No trust required. Just math and a public ledger.
+          </p>
+        </div>
+
+        <div class="about-panel" style="margin-bottom:1.2rem;">
+          <h3 style="font-family:var(--mono);color:#fff;font-size:1rem;letter-spacing:1px;margin-bottom:0.8rem;">SECURITY MODEL & HONEST TRADEOFFS</h3>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;">
+            This is <strong style="color:#fff;">not</strong> a VRF (Verifiable Random Function) like Chainlink VRF. A VRF gives you cryptographic proof that the random number was generated correctly by a specific key. Our approach is simpler and cheaper:
+          </p>
+          <ul style="color:#aaaac0;font-size:0.9rem;line-height:2;list-style:none;padding:0;margin:0.8rem 0;">
+            <li>⚡ <strong style="color:#fff;">Cost:</strong> ~$0.0002 per on-chain call (gas). VRF costs $0.10–$1+ per request.</li>
+            <li>⚡ <strong style="color:#fff;">Speed:</strong> One transaction, one block (~2s on Base). VRF needs a callback (2+ blocks).</li>
+            <li>⚠️ <strong style="color:#fff;">Tradeoff:</strong> A block proposer could theoretically influence <code style="color:var(--blue-bright);">prevrandao</code>, but the economic cost of doing so vastly exceeds any gain from manipulating a $0.05 API call.</li>
+          </ul>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;">
+            For high-stakes applications (on-chain lotteries with $100k+ pools), use Chainlink VRF. For everything else — games, agent decisions, fair selections, content generation — this is faster, cheaper, and still verifiable on-chain.
+          </p>
+        </div>
+
+        <div class="about-panel">
+          <h3 style="font-family:var(--mono);color:#fff;font-size:1rem;letter-spacing:1px;margin-bottom:0.8rem;">WHY x402 PAYMENTS</h3>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;">
+            Traditional APIs make you sign up, get an API key, manage billing, and handle rate limits. x402 flips this: your client pays with USDC on Base, per-request, inline with the HTTP protocol. No accounts. No keys. No invoices. An AI agent can discover the endpoint and start using it immediately — the payment <em>is</em> the authentication.
+          </p>
+          <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;margin-top:0.5rem;">
+            This is what agent-native commerce looks like. The Random Oracle is one of the first services built this way.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// API REFERENCE</h2>
+      <p class="section-sub">Five endpoints. All return verifiable proofs.</p>
+      <div class="about-panel">
+
+        <!-- /random/number -->
+        <div class="endpoint-block">
+          <div class="endpoint-method">GET · BASIC $0.05</div>
+          <div class="endpoint-path">/random/number?min=1&max=100</div>
+          <div class="endpoint-desc">Generate a bounded random integer.</div>
+          <table class="param-table">
+            <tr><th>Param</th><th>Default</th><th>Range</th></tr>
+            <tr><td>min</td><td>1</td><td>-1B to 1B</td></tr>
+            <tr><td>max</td><td>10</td><td>-1B to 1B</td></tr>
+          </table>
+        </div>
+
+        <!-- /random/coin -->
+        <div class="endpoint-block">
+          <div class="endpoint-method">GET · BASIC $0.05</div>
+          <div class="endpoint-path">/random/coin</div>
+          <div class="endpoint-desc">Flip a coin. Returns "heads" or "tails".</div>
+        </div>
+
+        <!-- /random/dice -->
+        <div class="endpoint-block">
+          <div class="endpoint-method">GET · BASIC $0.05</div>
+          <div class="endpoint-path">/random/dice?sides=20&count=3</div>
+          <div class="endpoint-desc">Roll dice with configurable sides and count.</div>
+          <table class="param-table">
+            <tr><th>Param</th><th>Default</th><th>Range</th></tr>
+            <tr><td>sides</td><td>6</td><td>2–1,000</td></tr>
+            <tr><td>count</td><td>2</td><td>1–100</td></tr>
+          </table>
+        </div>
+
+        <!-- /random/sequence -->
+        <div class="endpoint-block">
+          <div class="endpoint-method">GET · PREMIUM $0.25</div>
+          <div class="endpoint-path">/random/sequence?count=6&min=1&max=49</div>
+          <div class="endpoint-desc">Generate multiple random numbers from a single on-chain seed.</div>
+          <table class="param-table">
+            <tr><th>Param</th><th>Default</th><th>Range</th></tr>
+            <tr><td>count</td><td>5</td><td>1–100</td></tr>
+            <tr><td>min</td><td>1</td><td>-1B to 1B</td></tr>
+            <tr><td>max</td><td>50</td><td>-1B to 1B</td></tr>
+          </table>
+        </div>
+
+        <!-- /random/shuffle -->
+        <div class="endpoint-block">
+          <div class="endpoint-method">GET · PREMIUM $0.25</div>
+          <div class="endpoint-path">/random/shuffle?items=alice,bob,carol,dave</div>
+          <div class="endpoint-desc">Shuffle a comma-separated list using on-chain randomness.</div>
+          <table class="param-table">
+            <tr><th>Param</th><th>Required</th><th>Description</th></tr>
+            <tr><td>items</td><td>Yes</td><td>Comma-separated list (min 2)</td></tr>
+          </table>
+        </div>
+
+        <!-- /health -->
+        <div class="endpoint-block">
+          <div class="endpoint-method">GET · FREE</div>
+          <div class="endpoint-path">/health</div>
+          <div class="endpoint-desc">Health check — returns contract status, block number, and pricing info.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Response Format -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// RESPONSE FORMAT</h2>
+      <p class="section-sub">Every response includes verifiable on-chain proof.</p>
+      <div class="about-panel">
+        <div class="response-json">
+{<br>
+&nbsp;&nbsp;<span class="key">"result"</span>: <span class="num">7</span>,<br>
+&nbsp;&nbsp;<span class="key">"proof"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"txHash"</span>: <span class="str">"0x76c38fbb..."</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"blockNumber"</span>: <span class="num">12345678</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"contract"</span>: <span class="str">"0x4d2f471a..."</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"chain"</span>: <span class="str">"base"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"chainId"</span>: <span class="num">8453</span><br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<span class="key">"timestamp"</span>: <span class="str">"2026-03-03T22:00:00.000Z"</span><br>
+}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// FEATURES</h2>
+      <p class="section-sub">Why use Random Oracle.</p>
+      <div class="about-panel">
+        <div class="features-grid">
+          <div class="feature-item fade-in">On-chain verifiable entropy</div>
+          <div class="feature-item fade-in">x402 micropayments (no API keys)</div>
+          <div class="feature-item fade-in">Gas sponsored (you just pay the fee)</div>
+          <div class="feature-item fade-in">Proof in every response</div>
+          <div class="feature-item fade-in">Base chain (fast, cheap)</div>
+          <div class="feature-item fade-in">Agent-native REST API</div>
+          <div class="feature-item fade-in">Multiple output formats</div>
+          <div class="feature-item fade-in">100 req/min rate limit</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skill Download -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// OPENCLAW SKILL</h2>
+      <p class="section-sub">Drop this into your OpenClaw agent and it can use the Random Oracle natively.</p>
+      <div class="about-panel" style="text-align:center;">
+        <a href="/dist/darksol-random-oracle.skill" download style="
+          display:inline-block;
+          font-family: var(--mono);
+          font-size: 0.85rem;
+          letter-spacing: 1px;
+          color: var(--blue-bright);
+          background: rgba(74,142,255,0.08);
+          border: 1px solid var(--blue);
+          border-radius: 6px;
+          padding: 0.7rem 2rem;
+          text-decoration: none;
+          transition: background 0.3s, transform 0.2s;
+        " onmouseover="this.style.background='rgba(74,142,255,0.18)'" onmouseout="this.style.background='rgba(74,142,255,0.08)'">
+          ⬇ DOWNLOAD .skill FILE
+        </a>
+        <p style="color:#888;font-size:0.8rem;margin-top:1rem;">
+          Install: drop into <code style="color:var(--blue-bright);">~/.openclaw/skills/random-oracle/SKILL.md</code>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>Built with teeth. 🌑</p>
+    <p class="footer-sub">DARKSOL ACP × Random Oracle — © 2026</p>
+  </footer>
+
+  <script>
+    document.getElementById('thesis-toggle').addEventListener('click', function() {
+      const body = document.getElementById('thesis-body');
+      const open = body.style.display !== 'none';
+      body.style.display = open ? 'none' : 'block';
+      this.textContent = open ? '▼ READ FULL THESIS' : '▲ COLLAPSE THESIS';
+    });
+  </script>
+  <script src="main.js"></script>
+</body>
+</html>

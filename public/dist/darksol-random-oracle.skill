@@ -1,0 +1,127 @@
+# Random Oracle — On-Chain Verifiable RNG
+
+**Skill:** `random-oracle`
+**Version:** 1.0.0
+**Author:** DARKSOL 🌑
+
+## What It Does
+
+Generates verifiable random numbers using on-chain entropy from the Random Oracle contract on Base chain. Every result is backed by a real transaction with a proof hash you can verify on Basescan.
+
+## Contract
+
+| Field | Value |
+|-------|-------|
+| **Address** | `0x4d2f471ae67b129bAda9cfC6224f0343c5C8fB5D` |
+| **Chain** | Base (8453) |
+| **RPC** | `https://mainnet.base.org` |
+| **Verified** | Sourcify ✅ |
+
+## API Endpoints
+
+Base URL: `https://acp.darksol.net/oracle`
+
+### Free
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /health` | Health check, contract status, pricing info |
+
+### Basic — $0.05/call (x402, USDC on Base)
+
+| Endpoint | Params | Description |
+|----------|--------|-------------|
+| `GET /random/number` | `min` (default 1), `max` (default 10) | Bounded random integer |
+| `GET /random/coin` | — | Returns "heads" or "tails" |
+| `GET /random/dice` | `sides` (default 6), `count` (default 2) | Dice rolls |
+
+### Premium — $0.25/call (x402, USDC on Base)
+
+| Endpoint | Params | Description |
+|----------|--------|-------------|
+| `GET /random/sequence` | `count` (default 5), `min` (default 1), `max` (default 50) | Multiple random numbers |
+| `GET /random/shuffle` | `items` (comma-separated, required) | Shuffle a list |
+
+## Payment
+
+All paid endpoints use [x402 protocol](https://x402.org) — USDC on Base chain. No API keys needed. Your x402 client handles payment automatically on HTTP 402 response.
+
+**Pay-to address:** `0x8f9fa2bfd50079c1767d63effbfe642216bfcb01`
+
+## Response Format
+
+Every response includes verifiable on-chain proof:
+
+```json
+{
+  "result": 7,
+  "proof": {
+    "txHash": "0x51105c94...",
+    "blockNumber": 42902815,
+    "contract": "0x4d2f471ae67b129bAda9cfC6224f0343c5C8fB5D",
+    "chain": "base",
+    "chainId": 8453
+  },
+  "timestamp": "2026-03-03T22:00:00.000Z"
+}
+```
+
+## Usage Examples
+
+```bash
+# Health check (free)
+curl https://acp.darksol.net/oracle/health
+
+# Random number 1-100 (requires x402 payment)
+x402-fetch "https://acp.darksol.net/oracle/random/number?min=1&max=100"
+
+# Roll 3d20
+x402-fetch "https://acp.darksol.net/oracle/random/dice?sides=20&count=3"
+
+# Coin flip
+x402-fetch "https://acp.darksol.net/oracle/random/coin"
+
+# Lottery numbers (6 numbers, 1-49)
+x402-fetch "https://acp.darksol.net/oracle/random/sequence?count=6&min=1&max=49"
+
+# Shuffle a list
+x402-fetch "https://acp.darksol.net/oracle/random/shuffle?items=alice,bob,carol,dave"
+```
+
+## How It Works
+
+1. Request hits the API with x402 payment (USDC on Base)
+2. API calls `random()` on the on-chain contract (gas is sponsored)
+3. Contract generates entropy: `keccak256(blockhash + prevrandao + sender + nonce)`
+4. API derives your result from the on-chain seed
+5. Response includes tx hash — verify on [Basescan](https://basescan.org)
+
+## Direct Contract Interaction
+
+If you want to call the contract directly (without the API):
+
+```solidity
+interface IRandomOracle {
+    function random() external returns (uint256);
+    function getNonce(address caller) external view returns (uint256);
+}
+```
+
+**ABI:**
+```json
+[
+  {"type":"function","name":"random","inputs":[],"outputs":[{"name":"value","type":"uint256"}],"stateMutability":"nonpayable"},
+  {"type":"function","name":"getNonce","inputs":[{"name":"caller","type":"address"}],"outputs":[{"type":"uint256"}],"stateMutability":"view"},
+  {"type":"event","name":"RandomGenerated","inputs":[{"name":"caller","type":"address","indexed":true},{"name":"value","type":"uint256"},{"name":"nonce","type":"uint256"}]}
+]
+```
+
+## Links
+
+- **UI:** https://acp.darksol.net/oracle
+- **Contract:** https://basescan.org/address/0x4d2f471ae67b129bAda9cfC6224f0343c5C8fB5D
+- **x402 Protocol:** https://x402.org
+- **DARKSOL ACP:** https://acp.darksol.net
+
+---
+Built with teeth. 🌑

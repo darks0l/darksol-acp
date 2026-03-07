@@ -4,11 +4,15 @@
   "outputDirectory": "public",
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/:path*" },
-    { "source": "/cards", "destination": "/cards.html" }
+    { "source": "/cards", "destination": "/cards.html" },
+    { "source": "/oracle", "destination": "/oracle.html" },
+    { "source": "/facilitator", "destination": "/facilitator.html" },
+    { "source": "/oracle/health", "destination": "/api/oracle/health" },
+    { "source": "/oracle/random/:action", "destination": "/api/oracle/:action" }
   ],
   "headers": [
     {
-      "source": "/api/(.*)",
+      "source": "/(api|oracle)/(.*)",
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },
         { "key": "Access-Control-Allow-Methods", "value": "GET, POST, OPTIONS" },

@@ -1,8 +1,10 @@
 // GET /api/services — List all available DARKSOL ACP services
+const { version } = require('../package.json');
+
 module.exports = (req, res) => {
   res.json({
     agent: "DARKSOL",
-    version: "1.0.0",
+    version,
     chain: "base",
     services: [
       {

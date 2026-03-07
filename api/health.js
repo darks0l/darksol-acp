@@ -1,9 +1,11 @@
 // GET /api/health — Service health check
+const { version } = require('../package.json');
+
 module.exports = (req, res) => {
   res.json({
     status: 'operational',
     agent: 'DARKSOL',
-    version: '1.0.0',
+    version,
     chain: 'base',
     services: {
       ai: 'online',

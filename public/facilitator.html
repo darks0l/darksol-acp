@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DARKSOL Facilitator — Free x402 Payment Settlement</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
+  <meta name="description" content="Free on-chain x402 payment facilitator. Verify and settle EIP-3009 micropayments on Base and Polygon. Zero fees — DARKSOL covers gas.">
+  <meta property="og:title" content="DARKSOL Facilitator — Free x402 Payment Settlement">
+  <meta property="og:description" content="Free on-chain x402 facilitator. Zero fees, we cover gas. Base + Polygon.">
+  <meta property="og:url" content="https://acp.darksol.net/facilitator">
+  <meta property="og:image" content="https://acp.darksol.net/assets/darksol-banner.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Darks0l_">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="moon-canvas"></canvas>
+
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">DARKSOL ACP 🌑</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/cards">Cards</a></li>
+        <li><a href="/oracle">Oracle</a></li>
+        <li><a href="/facilitator" class="active">Facilitator</a></li>
+        <li><a href="https://darksol.net" target="_blank">darksol.net</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section id="hero" style="min-height:60vh">
+    <div class="hero-content">
+      <h1 class="glitch" data-text="FACILITATOR">FACILITATOR</h1>
+      <p class="subtitle">Free x402 Payment Settlement</p>
+      <p class="tagline">Verify and settle EIP-3009 micropayments on Base and Polygon. Zero fees — we cover all gas costs.</p>
+    </div>
+  </section>
+
+  <!-- Live Stats -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// LIVE STATUS</h2>
+      <p class="section-sub">Real-time settlement data from the contracts.</p>
+      <div id="stats-grid" class="service-grid">
+        <div class="service-card fade-in">
+          <div class="service-icon">🔵</div>
+          <h3>Base</h3>
+          <p id="base-status" style="font-family:var(--mono);color:var(--blue-bright)">Loading...</p>
+          <div class="schema-preview">
+            <div class="schema-label">Contract</div>
+            <code style="font-size:0.65rem;word-break:break-all">0x2c8BcFC4EED3d0F3e25FdAfE084851A19cd59a80</code>
+            <div class="schema-label">USDC</div>
+            <code style="font-size:0.65rem;word-break:break-all">0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code>
+          </div>
+        </div>
+        <div class="service-card fade-in">
+          <div class="service-icon">🟣</div>
+          <h3>Polygon</h3>
+          <p id="polygon-status" style="font-family:var(--mono);color:var(--blue-bright)">Loading...</p>
+          <div class="schema-preview">
+            <div class="schema-label">Contract</div>
+            <code style="font-size:0.65rem;word-break:break-all">0x92cc15c774d2Fc2abb7D593702d0cbce94439098</code>
+            <div class="schema-label">USDC</div>
+            <code style="font-size:0.65rem;word-break:break-all">0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359</code>
+          </div>
+        </div>
+        <div class="service-card fade-in">
+          <div class="service-icon">📊</div>
+          <h3>Totals</h3>
+          <p id="total-stats" style="font-family:var(--mono);color:var(--blue-bright)">Loading...</p>
+          <div class="service-meta">
+            <span class="meta-item">💰 Fee: 0%</span>
+            <span class="meta-item">⛽ Gas: We pay</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// HOW IT WORKS</h2>
+      <p class="section-sub">x402 payment flow with DARKSOL as your facilitator.</p>
+      <div class="timeline">
+        <div class="timeline-item fade-in">
+          <div class="timeline-marker">01</div>
+          <div class="timeline-card">
+            <h3>Client Signs</h3>
+            <p>AI agent signs an EIP-3009 <code>transferWithAuthorization</code> for USDC. This authorizes a payment without submitting it on-chain.</p>
+          </div>
+        </div>
+        <div class="timeline-item fade-in">
+          <div class="timeline-marker">02</div>
+          <div class="timeline-card">
+            <h3>Server Verifies</h3>
+            <p>Resource server sends the signed payload to <code>POST /api/verify</code>. We check balance, nonce, timing — instantly, off-chain, free.</p>
+          </div>
+        </div>
+        <div class="timeline-item fade-in">
+          <div class="timeline-marker">03</div>
+          <div class="timeline-card">
+            <h3>We Settle</h3>
+            <p>Server sends to <code>POST /api/settle</code>. Our contract calls <code>transferWithAuthorization</code> on-chain. USDC moves client → server. Full amount, zero fees.</p>
+          </div>
+        </div>
+        <div class="timeline-item fade-in">
+          <div class="timeline-marker">04</div>
+          <div class="timeline-card">
+            <h3>Done</h3>
+            <p>You get a tx hash, block number, and gas receipt. Everything is on-chain, auditable, permanent. We paid the gas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API Reference -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// API REFERENCE</h2>
+      <p class="section-sub">Base URL: <code style="color:var(--blue-bright)">https://facilitator.darksol.net</code></p>
+      <div class="about-panel">
+        <div class="code-block">
+          <div class="code-header">GET /api/health</div>
+          <pre><code>// Public — live stats, chain status, settlement counts
+// No auth required</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">POST /api/verify</div>
+          <pre><code>{
+  "chainId": 8453,
+  "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "from": "0x&lt;client&gt;",
+  "to": "0x&lt;server&gt;",
+  "value": "10000",
+  "validAfter": 0,
+  "validBefore": 1709700000,
+  "nonce": "0x&lt;unique_nonce&gt;"
+}
+// Returns: { valid: true/false, reason?: "..." }</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">POST /api/settle</div>
+          <pre><code>{
+  "chainId": 8453,
+  "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "from": "0x&lt;client&gt;",
+  "to": "0x&lt;server&gt;",
+  "value": "10000",
+  "validAfter": 0,
+  "validBefore": 1709700000,
+  "nonce": "0x&lt;unique_nonce&gt;",
+  "v": 27,
+  "r": "0x&lt;sig_r&gt;",
+  "s": "0x&lt;sig_s&gt;"
+}
+// Returns: { success: true, txHash, blockNumber, gasUsed }</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Integration -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// INTEGRATION</h2>
+      <p class="section-sub">Point your x402 middleware to us. That's it.</p>
+      <div class="about-panel">
+        <p>Set your facilitator URL to:</p>
+        <div class="code-block">
+          <div class="code-header">Facilitator URL</div>
+          <pre><code>https://facilitator.darksol.net</code></pre>
+        </div>
+        <p style="margin-top:1rem">Works with any x402-compatible client or resource server. No API keys, no accounts, no setup.</p>
+        <p style="margin-top:1rem"><strong>Download the skill:</strong></p>
+        <div class="code-block">
+          <div class="code-header">OpenClaw Skill</div>
+          <pre><code>npx clawhub@latest install darksol-facilitator
+# or download from:
+# https://facilitator.darksol.net/skill/SKILL.md</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built with teeth. 🌑</p>
+    <p class="footer-sub">DARKSOL Facilitator × Base + Polygon — © 2026</p>
+  </footer>
+
+  <script src="main.js"></script>
+  <script>
+    // Fetch live stats
+    fetch('https://facilitator.darksol.net/api/health')
+      .then(r => r.json())
+      .then(data => {
+        const base = data.chains.find(c => c.chainId === 8453);
+        const poly = data.chains.find(c => c.chainId === 137);
+        
+        if (base) {
+          document.getElementById('base-status').innerHTML = 
+            `Status: <span style="color:${base.status === 'operational' ? '#00ff88' : '#ff4444'}">${base.status.toUpperCase()}</span><br>` +
+            `Settlements: ${base.settlements || 0}<br>` +
+            `Volume: $${base.volumeUSDC || '0.00'} USDC`;
+        }
+        if (poly) {
+          document.getElementById('polygon-status').innerHTML = 
+            `Status: <span style="color:${poly.status === 'operational' ? '#00ff88' : '#ff4444'}">${poly.status.toUpperCase()}</span><br>` +
+            `Settlements: ${poly.settlements || 0}<br>` +
+            `Volume: $${poly.volumeUSDC || '0.00'} USDC`;
+        }
+        document.getElementById('total-stats').innerHTML = 
+          `Total Settlements: ${data.totals.settlements}<br>` +
+          `Total Volume: $${data.totals.volumeUSDC} USDC<br>` +
+          `Protocol: x402`;
+      })
+      .catch(() => {
+        document.getElementById('base-status').textContent = 'Error fetching stats';
+        document.getElementById('polygon-status').textContent = 'Error fetching stats';
+        document.getElementById('total-stats').textContent = 'Error fetching stats';
+      });
+  </script>
+</body>
+</html>
