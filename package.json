@@ -2,7 +2,7 @@
   "name": "darksol-acp",
   "version": "1.0.1",
   "description": "DARKSOL ACP — Agent Commerce Protocol execution layer",
-  "private": true,
+  "private": false,
   "scripts": {
     "dev": "vercel dev",
     "build": "vercel build",
