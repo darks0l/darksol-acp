@@ -3,6 +3,9 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "rewrites": [
+    { "source": "/.well-known/x402", "destination": "/api/x402-discovery" },
+    { "source": "/openapi.json", "destination": "/api/openapi.json" },
+    { "source": "/.well-known/openapi.json", "destination": "/api/openapi.json" },
     { "source": "/api/:path*", "destination": "/api/:path*" },
     { "source": "/cards", "destination": "/cards.html" },
     { "source": "/oracle", "destination": "/oracle.html" },
@@ -11,6 +14,20 @@
     { "source": "/oracle/random/:action", "destination": "/api/oracle/:action" }
   ],
   "headers": [
+    {
+      "source": "/.well-known/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/openapi.json",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
     {
       "source": "/(api|oracle)/(.*)",
       "headers": [

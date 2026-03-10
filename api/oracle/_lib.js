@@ -36,16 +36,99 @@ function getOracle() {
   return new ethers.Contract(CONTRACT_ADDRESS, ABI, wallet);
 }
 
+// ──────────────────────────────────────────────────
+// Bazaar / x402scan input schemas per oracle action
+// ──────────────────────────────────────────────────
+
+const BAZAAR_SCHEMAS = {
+  coin: {
+    info: {
+      title: "DARKSOL Oracle — Coin Flip",
+      description: "Fair coin flip backed by on-chain randomness (Base). Returns heads or tails with verifiable proof.",
+      version: "1.0.0",
+    },
+    schema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+  },
+  dice: {
+    info: {
+      title: "DARKSOL Oracle — Dice Roll",
+      description: "Roll N dice with configurable sides, backed by on-chain randomness (Base).",
+      version: "1.0.0",
+    },
+    schema: {
+      type: "object",
+      properties: {
+        sides: { type: "integer", minimum: 2, maximum: 1000, default: 6, description: "Number of sides per die" },
+        count: { type: "integer", minimum: 1, maximum: 100, default: 2, description: "Number of dice to roll" },
+      },
+      additionalProperties: false,
+    },
+  },
+  number: {
+    info: {
+      title: "DARKSOL Oracle — Random Number",
+      description: "Generate a random integer in a given range, backed by on-chain randomness (Base).",
+      version: "1.0.0",
+    },
+    schema: {
+      type: "object",
+      properties: {
+        min: { type: "integer", default: 1, description: "Minimum value (inclusive)" },
+        max: { type: "integer", default: 10, description: "Maximum value (inclusive)" },
+      },
+      additionalProperties: false,
+    },
+  },
+  sequence: {
+    info: {
+      title: "DARKSOL Oracle — Random Sequence",
+      description: "Generate a sequence of random integers, backed by on-chain randomness (Base).",
+      version: "1.0.0",
+    },
+    schema: {
+      type: "object",
+      properties: {
+        count: { type: "integer", minimum: 1, maximum: 100, default: 5, description: "Sequence length" },
+        min: { type: "integer", default: 1, description: "Minimum value (inclusive)" },
+        max: { type: "integer", default: 50, description: "Maximum value (inclusive)" },
+      },
+      additionalProperties: false,
+    },
+  },
+  shuffle: {
+    info: {
+      title: "DARKSOL Oracle — Shuffle",
+      description: "Shuffle a list of items using on-chain randomness (Base). Fisher-Yates algorithm.",
+      version: "1.0.0",
+    },
+    schema: {
+      type: "object",
+      properties: {
+        items: { type: "string", description: "Comma-separated list of items to shuffle (min 2)" },
+      },
+      required: ["items"],
+      additionalProperties: false,
+    },
+  },
+};
+
 // x402 v2 payment requirements (base64 in payment-required header)
-function makePaymentRequirements(price, resource) {
+// Includes Bazaar extensions for x402scan compatibility
+function makePaymentRequirements(price, resource, action) {
   const amount = ethers.parseUnits(price, 6).toString();
+  const bazaar = BAZAAR_SCHEMAS[action] || BAZAAR_SCHEMAS.coin;
+
   return {
     x402Version: 2,
     error: "Payment required",
     resource: {
       url: resource || "",
-      description: parseFloat(price) <= 0.05 ? "Random Oracle — Basic" : "Random Oracle — Premium",
-      mimeType: "",
+      description: bazaar.info.title,
+      mimeType: "application/json",
     },
     accepts: [{
       scheme: "exact",
@@ -56,6 +139,12 @@ function makePaymentRequirements(price, resource) {
       maxTimeoutSeconds: 300,
       extra: { name: "USD Coin", version: "2", assetTransferMethod: "eip3009" },
     }],
+    extensions: {
+      bazaar: {
+        info: bazaar.info,
+        schema: bazaar.schema,
+      },
+    },
   };
 }
 
@@ -92,10 +181,10 @@ async function verifyPaymentViaFacilitators(paymentHeader, paymentRequirements) 
   return false;
 }
 
-async function checkPayment(req, res, price) {
+async function checkPayment(req, res, price, action) {
   const paymentHeader = req.headers["payment-signature"] || req.headers["x-payment"];
   const resource = `${req.headers["x-forwarded-proto"] || "https"}://${req.headers.host}${req.url}`;
-  const requirements = makePaymentRequirements(price, resource);
+  const requirements = makePaymentRequirements(price, resource, action || req.query?.action);
 
   if (!paymentHeader) {
     const encoded = Buffer.from(JSON.stringify(requirements)).toString("base64");
@@ -174,7 +263,8 @@ function parseIntQuery(name, value, opts) {
 }
 
 module.exports = {
-  CONTRACT_ADDRESS, PAY_TO, USDC_BASE, RPC_URL, FACILITATORS,
+  CONTRACT_ADDRESS, PAY_TO, USDC_BASE, RPC_URL, FACILITATORS, BAZAAR_SCHEMAS,
   getProvider, getOracle, checkPayment, fetchOnChainSeed,
   deriveValue, toBoundedValue, formatResponse, parseIntQuery,
+  makePaymentRequirements,
 };

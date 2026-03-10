@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@virtuals-protocol/acp-node": "latest",
-    "ethers": "^6.13.0"
+    "ethers": "^6.16.0"
   },
   "files": [
     "README.md",
