@@ -1,6 +1,6 @@
 const {
   CONTRACT_ADDRESS, DARKSOL_TOKEN, DARKSOL_FREE_THRESHOLD_TOKENS, getProvider, checkPayment, fetchOnChainSeed,
-  deriveValue, toBoundedValue, formatResponse, formatPendingResponse, parseIntQuery, getWalletProofMessage,
+  deriveValue, toBoundedValue, formatResponse, formatPendingResponse, formatDemoResponse, parseIntQuery, getWalletProofMessage,
 } = require("../../lib/oracle");
 
 async function withOracleSeed(res, access, buildResult) {
@@ -38,8 +38,9 @@ module.exports = async (req, res) => {
       }
 
       case "number": {
-        const access = await checkPayment(req, res, "0.05");
+        const access = await checkPayment(req, res, "0.05", "number");
         if (!access) return;
+        if (access.demo) return res.json(formatDemoResponse("number", req.query));
         const min = parseIntQuery("min", req.query.min, { min: -1e9, max: 1e9, defaultValue: 1 });
         const max = parseIntQuery("max", req.query.max, { min: -1e9, max: 1e9, defaultValue: 10 });
         if (max < min) return res.status(400).json({ error: "max must be >= min" });
@@ -47,22 +48,25 @@ module.exports = async (req, res) => {
       }
 
       case "coin": {
-        const access = await checkPayment(req, res, "0.05");
+        const access = await checkPayment(req, res, "0.05", "coin");
         if (!access) return;
+        if (access.demo) return res.json(formatDemoResponse("coin", req.query));
         return withOracleSeed(res, access, (meta) => toBoundedValue(meta.seedValue, 0, 1) === 0 ? "heads" : "tails");
       }
 
       case "dice": {
-        const access = await checkPayment(req, res, "0.05");
+        const access = await checkPayment(req, res, "0.05", "dice");
         if (!access) return;
+        if (access.demo) return res.json(formatDemoResponse("dice", req.query));
         const sides = parseIntQuery("sides", req.query.sides, { min: 2, max: 1000, defaultValue: 6 });
         const count = parseIntQuery("count", req.query.count, { min: 1, max: 100, defaultValue: 2 });
         return withOracleSeed(res, access, (meta) => Array.from({ length: count }, (_, i) => toBoundedValue(deriveValue(meta.seedValue, i), 1, sides)));
       }
 
       case "sequence": {
-        const access = await checkPayment(req, res, "0.25");
+        const access = await checkPayment(req, res, "0.25", "sequence");
         if (!access) return;
+        if (access.demo) return res.json(formatDemoResponse("sequence", req.query));
         const count = parseIntQuery("count", req.query.count, { min: 1, max: 100, defaultValue: 5 });
         const min = parseIntQuery("min", req.query.min, { min: -1e9, max: 1e9, defaultValue: 1 });
         const max = parseIntQuery("max", req.query.max, { min: -1e9, max: 1e9, defaultValue: 50 });
@@ -71,8 +75,9 @@ module.exports = async (req, res) => {
       }
 
       case "shuffle": {
-        const access = await checkPayment(req, res, "0.25");
+        const access = await checkPayment(req, res, "0.25", "shuffle");
         if (!access) return;
+        if (access.demo) return res.json(formatDemoResponse("shuffle", req.query));
         const rawItems = req.query.items;
         if (!rawItems || typeof rawItems !== "string") return res.status(400).json({ error: "items query parameter required (comma-separated)" });
         const items = rawItems.split(",").map(s => s.trim()).filter(s => s.length > 0);
