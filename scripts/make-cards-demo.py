@@ -40,12 +40,12 @@ random.seed(13)
 stars = [(random.randrange(W), random.randrange(H), random.random()*1.4+0.2) for _ in range(240)]
 
 slides = [
-    dict(dur=2.3, kicker="DARKSOL CARDS", title="CRYPTO CARDS\nFOR AGENTS", sub="No KYC | 100+ coins | virtual Visa / Mastercard", kind="hero"),
-    dict(dur=2.4, kicker="REQUEST", title="AGENT ASKS\nFOR A CARD", sub='POST /api/cards/create  { amount: 100, asset: "USDC" }', kind="api"),
-    dict(dur=2.5, kicker="ACCESS", title="NO KYC.\nNO HUMAN FORM.", sub="Agent-first checkout. Pay crypto. Receive card details by email.", kind="holder"),
-    dict(dur=2.3, kicker="PAYMENT", title="CRYPTO IN.\nCARD OUT.", sub="Base USDC or 100+ supported coins route into prepaid value", kind="chain"),
-    dict(dur=2.5, kicker="RECEIPT", title="STATUS WITH\nRECEIPTS", sub="tradeId | provider | amount | delivery state | agent wallet", kind="proof"),
-    dict(dur=2.4, kicker="RESULT", title="$100 CARD\nREADY", sub="Virtual prepaid card delivered. Agent can fund tools, APIs, and ops.", kind="result"),
+    dict(dur=2.3, kicker="DARKSOL CARDS", title="CRYPTO CARD\nORDERS FOR AGENTS", sub="No KYC | 100+ coins | virtual Visa / Mastercard", kind="hero"),
+    dict(dur=2.4, kicker="REQUEST", title="AGENT CREATES\nA CARD ORDER", sub='POST /api/cards/orders  { amount: 100, asset: "USDC" }', kind="api"),
+    dict(dur=2.5, kicker="EMAIL", title="PAYMENT LINK\nGOES TO INBOX", sub="DARKSOL submits the order. Recipient receives checkout instructions by email.", kind="holder"),
+    dict(dur=2.3, kicker="PAYMENT", title="PAY FIRST.\nISSUE AFTER.", sub="Card is issued only after payment confirmation clears", kind="chain"),
+    dict(dur=2.5, kicker="RECEIPT", title="STATUS WITH\nRECEIPTS", sub="orderId | provider | amount | payment state | agent wallet", kind="proof"),
+    dict(dur=2.4, kicker="RESULT", title="$100 CARD\nISSUED", sub="Activation details arrive by email after the checkout is paid.", kind="result"),
     dict(dur=2.2, kicker="DARKSOL ACP", title="NO KYC.\nAGENT FIRST.", sub="acp.darksol.net/cards", kind="end"),
 ]
 def font(path, size):
@@ -186,16 +186,16 @@ def frame_for(slide, local_t, global_frame, total_frames):
         draw_chip(d, 680, 700, 560, 70, "NO KYC. AGENT READY.")
     elif kind=='api':
         draw_code_panel(overlay, 370, 660, 1180, 250, [
-            '$ curl -X POST https://acp.darksol.net/api/cards/create',
+            '$ curl -X POST https://acp.darksol.net/api/cards/orders',
             '{ "amount": 100, "asset": "USDC",',
-            '  "agentWallet": "0xAgent", "kyc": false }'
+            '  "email": "agent@example.com", "kyc": false }'
         ], p)
     elif kind=='holder':
         draw_chip(d, 570, 680, 780, 76, "NO PASSPORT. NO SELFIE. NO KYC.")
         draw_chip(d, 640, 780, 640, 70, "BUILT FOR AUTONOMOUS AGENTS")
     elif kind=='chain':
         draw_chain(overlay, local_t)
-        draw_chip(d, 660, 760, 600, 70, "PAYMENT ROUTED. CARD ISSUED.")
+        draw_chip(d, 610, 760, 700, 70, "PAYMENT CONFIRMED. CARD ISSUED.")
     elif kind=='proof':
         draw_code_panel(overlay, 520, 650, 880, 300, [
             '"card": {',
