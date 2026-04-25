@@ -4,6 +4,9 @@
   "outputDirectory": "public",
   "rewrites": [
     { "source": "/.well-known/x402", "destination": "/api/meta/x402-discovery" },
+    { "source": "/.well-known/agent-card.json", "destination": "/api/meta/agent-card" },
+    { "source": "/.well-known/agent-registration.json", "destination": "/api/meta/agent-registration" },
+    { "source": "/agent-card.json", "destination": "/api/meta/agent-card" },
     { "source": "/openapi.json", "destination": "/api/meta/openapi" },
     { "source": "/.well-known/openapi.json", "destination": "/api/meta/openapi" },
     { "source": "/api/health", "destination": "/api/meta/health" },
