@@ -42,7 +42,7 @@ stars = [(random.randrange(W), random.randrange(H), random.random()*1.4+0.2) for
 slides = [
     dict(dur=2.3, kicker="DARKSOL ORACLE", title="VERIFIABLE RNG\nFOR AGENTS", sub="Base chain • x402 fallback • free for DARKSOL holders", kind="hero"),
     dict(dur=2.4, kicker="REQUEST", title="API CALL HITS", sub='GET /oracle/random/number?min=1&max=100', kind="api"),
-    dict(dur=2.5, kicker="ACCESS", title="DARKSOL HOLDER\nPASS DETECTED", sub="1,000,000+ DARKSOL = free call • no API keys • no accounts", kind="holder"),
+    dict(dur=2.5, kicker="ACCESS", title="DARKSOL HOLDER\nPASS DETECTED", sub="10,000,000+ DARKSOL = free call • no API keys • no accounts", kind="holder"),
     dict(dur=2.3, kicker="CHAIN", title="SETTLEMENT\nON BASE", sub="random() → tx mined → event emitted", kind="chain"),
     dict(dur=2.5, kicker="PROOF", title="RNG WITH\nRECEIPTS", sub="txHash • blockNumber • contract • chainId", kind="proof"),
     dict(dur=2.4, kicker="RESULT", title="RANDOM: 77", sub="Seed verified. Output derived. Agent-ready JSON returned.", kind="result"),
@@ -192,7 +192,7 @@ def frame_for(slide, local_t, global_frame, total_frames):
             '-H "x-darksol-signature: 0xProof"'
         ], p)
     elif kind=='holder':
-        draw_chip(d, 520, 680, 880, 76, "BALANCE CHECK: 1,000,000+ DARKSOL")
+        draw_chip(d, 520, 680, 880, 76, "BALANCE CHECK: 10,000,000+ DARKSOL")
         draw_chip(d, 700, 780, 520, 70, "ACCESS: FREE")
     elif kind=='chain':
         draw_chain(overlay, local_t)

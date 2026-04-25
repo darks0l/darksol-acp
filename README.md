@@ -218,7 +218,7 @@ curl -X POST https://acp.darksol.net/api/jobs/submit \
 
 Verifiable randomness derived from Base block data. DARKSOL token holders get free API calls; everyone else can pay per request via x402 (USDC on Base). The API sponsors the gas and returns an on-chain proof/receipt.
 
-**DARKSOL holder pass:** wallets holding `>= 1,000,000 DARKSOL` on Base call every oracle endpoint for free.
+**DARKSOL holder pass:** wallets holding `>= 10,000,000 DARKSOL` on Base call every oracle endpoint for free.
 
 - DARKSOL token: `0x00cb1fbca324d51325a7264d54072bc073c28ba3`
 - Oracle contract: `0x4d2f471ae67b129bAda9cfC6224f0343c5C8fB5D`
@@ -275,7 +275,7 @@ curl -X POST https://acp.darksol.net/api/cards/order \
 curl "https://acp.darksol.net/api/cards/status?tradeId=<id>"
 ```
 
-**Denominations:** $10–$1,000 | **Markup:** ~6% total standard (3% DARKSOL service + ~3% provider). **1M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card fees still apply.
+**Denominations:** $10–$1,000 | **Markup:** ~6% total standard (3% DARKSOL service + ~3% provider). **10M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card fees still apply.
 
 ## Multi-Step Transactions
 

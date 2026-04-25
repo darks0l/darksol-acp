@@ -4,7 +4,7 @@ const TROCADOR_BASE = 'https://api.trocador.app';
 const CARD_MARKUP = 3;
 const HOLDER_CARD_MARKUP = 0;
 const DARKSOL_TOKEN = '0x00cb1fbca324d51325a7264d54072bc073c28ba3';
-const DARKSOL_HOLDER_THRESHOLD_TOKENS = '1000000';
+const DARKSOL_HOLDER_THRESHOLD_TOKENS = '10000000';
 const BASE_RPC_URL = process.env.BASE_RPC_URL || 'https://mainnet.base.org';
 const ERC20_ABI = [
   'function balanceOf(address owner) view returns (uint256)',
@@ -30,7 +30,7 @@ function normalizeAddress(value) {
 }
 
 function getWalletProofMessage(wallet) {
-  return `DARKSOL prepaid card holder fee waiver\nWallet: ${ethers.getAddress(wallet)}\nChain: Base (8453)\nPurpose: prove 1M+ DARKSOL holder access without paying the DARKSOL service fee`;
+  return `DARKSOL prepaid card holder fee waiver\nWallet: ${ethers.getAddress(wallet)}\nChain: Base (8453)\nPurpose: prove 10M+ DARKSOL holder access without paying the DARKSOL service fee`;
 }
 
 function getRequestWallet(req) {
@@ -106,7 +106,7 @@ function handleCatalog(req, res) {
     description: 'Crypto-to-prepaid-card service. Pay with crypto, receive a virtual Visa/Mastercard via email.',
     pricing: {
       model: 'Flat service fee per denomination + provider issuance fee',
-      markup: '3% DARKSOL service fee on all denominations; waived to 0% for wallets holding 1,000,000+ DARKSOL on Base with signed proof',
+      markup: '3% DARKSOL service fee on all denominations; waived to 0% for wallets holding 10,000,000+ DARKSOL on Base with signed proof',
       issuanceFee: '~3% card provider fee; not controlled by DARKSOL and not waived by holder status',
       holderDiscount: {
         token: DARKSOL_TOKEN,
@@ -137,7 +137,7 @@ function handleCatalog(req, res) {
       'Virtual card — instant email delivery',
       'Google Pay & Apple Pay compatible',
       'Refund address support',
-      '0% DARKSOL service fee for 1M+ DARKSOL holders',
+      '0% DARKSOL service fee for 10M+ DARKSOL holders',
     ],
     defaults: {
       tickerFrom: 'usdc',
@@ -263,7 +263,7 @@ async function handleOrder(req, res) {
           reason: holderAccess.reason,
           token: DARKSOL_TOKEN,
           requiredBalance: DARKSOL_HOLDER_THRESHOLD_TOKENS,
-          message: 'DARKSOL service fee applied. Send a valid 1M+ DARKSOL holder proof to waive it.',
+          message: 'DARKSOL service fee applied. Send a valid 10M+ DARKSOL holder proof to waive it.',
         },
         providerFeeNote: 'Provider/card issuance fees are charged by the card provider and are not waived by DARKSOL holder status.',
       },

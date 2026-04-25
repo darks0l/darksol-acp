@@ -49,7 +49,7 @@ Do not use this skill for private key generation, wallet seed generation, passwo
 
 ### DARKSOL Holder Free Access
 
-If the caller controls a wallet holding at least `1,000,000 DARKSOL` on Base, calls are free.
+If the caller controls a wallet holding at least `10,000,000 DARKSOL` on Base, calls are free.
 
 The caller signs this exact message, replacing the wallet address:
 
