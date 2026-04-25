@@ -1,7 +1,7 @@
 {
   "name": "darksol-acp",
-  "version": "1.0.2",
-  "description": "DARKSOL ACP — Agent Commerce Protocol execution layer",
+  "version": "1.1.0",
+  "description": "DARKSOL ACP - Agent Commerce Protocol execution layer",
   "private": false,
   "scripts": {
     "dev": "vercel dev",
@@ -24,6 +24,7 @@
     "public/main.js",
     "public/style.css",
     "public/dist/**",
+    "public/bankr-skill/**",
     "public/facilitator-skill/**",
     "skill/**",
     "vercel.json"

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Random Oracle — DARKSOL ACP</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
-  <meta name="description" content="On-chain verifiable RNG on Base. Every random number backed by a real transaction. Pay-per-call via x402 micropayments.">
+  <meta name="description" content="On-chain verifiable RNG on Base. Free for wallets holding 1,000,000 DARKSOL, x402 fallback for everyone else.">
   <meta property="og:title" content="DARKSOL Random Oracle — On-Chain RNG">
-  <meta property="og:description" content="Verifiable randomness on Base chain. x402 micropayments. No API keys. Every result has a proof.">
+  <meta property="og:description" content="Verifiable randomness on Base. Free for DARKSOL token holders, x402 fallback, every result has proof.">
   <meta property="og:url" content="https://acp.darksol.net/oracle">
   <meta property="og:image" content="https://acp.darksol.net/assets/darksol-banner.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -18,22 +18,164 @@
     .oracle-hero {
       position: relative;
       z-index: 1;
-      padding: 8rem 1.5rem 4rem;
+      padding: 7.5rem 1.5rem 4rem;
       text-align: center;
     }
     .oracle-hero h1 {
       font-family: var(--mono);
-      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-size: clamp(2.35rem, 8vw, 5.4rem);
       font-weight: 700;
       letter-spacing: 4px;
       color: #fff;
-      text-shadow: 0 0 40px var(--glow);
+      text-shadow: 0 0 40px var(--glow), 0 0 90px rgba(74,142,255,0.35), 0 2px 20px rgba(0,0,0,0.95);
       margin-bottom: 0.5rem;
     }
     .oracle-hero .subtitle {
       font-size: 1rem;
       margin-bottom: 0;
     }
+    .oracle-hero-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(360px, 0.98fr);
+      gap: 2rem;
+      align-items: center;
+      text-align: left;
+    }
+    .oracle-hero-copy { min-width: 0; }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--blue-bright);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: 1px solid rgba(106,176,255,0.35);
+      border-radius: 999px;
+      background: rgba(74,142,255,0.08);
+      padding: 0.55rem 0.8rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 24px rgba(74,142,255,0.1);
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 14px var(--green);
+    }
+    .hero-lede {
+      max-width: 650px;
+      color: #c7c7dc;
+      font-size: 1.03rem;
+      line-height: 1.8;
+      margin: 1.15rem 0 1.5rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin: 1.2rem 0;
+    }
+    .cta-btn.primary {
+      color: #06101d;
+      background: linear-gradient(135deg, var(--blue-bright), #94f7ff);
+      border-color: transparent;
+      box-shadow: 0 0 35px rgba(74,142,255,0.35);
+      font-weight: 700;
+    }
+    .cta-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 45px rgba(74,142,255,0.55);
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-top: 1.5rem;
+    }
+    .hero-stat {
+      background: rgba(0,0,0,0.42);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.95rem;
+      backdrop-filter: blur(8px);
+    }
+    .hero-stat strong {
+      display: block;
+      font-family: var(--mono);
+      color: #fff;
+      font-size: 1.05rem;
+      margin-bottom: 0.2rem;
+    }
+    .hero-stat span {
+      font-family: var(--mono);
+      color: var(--text-dim);
+      font-size: 0.68rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .demo-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(106,176,255,0.32);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(18,31,61,0.82), rgba(3,5,13,0.88));
+      box-shadow: 0 30px 90px rgba(0,0,0,0.38), 0 0 55px rgba(74,142,255,0.18);
+    }
+    .demo-card::before {
+      content: '';
+      position: absolute;
+      inset: -45%;
+      background: radial-gradient(circle at 50% 50%, rgba(106,176,255,0.17), transparent 42%);
+      animation: orbit-glow 8s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes orbit-glow { to { transform: rotate(360deg); } }
+    .demo-video {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border);
+      background: #000;
+    }
+    .demo-terminal {
+      position: relative;
+      padding: 1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #d7e6ff;
+      line-height: 1.7;
+    }
+    .demo-terminal .ok { color: var(--green); }
+    .demo-terminal .dim { color: var(--text-dim); }
+    .demo-terminal .blue { color: var(--blue-bright); }
+    .oracle-strip {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.42);
+      overflow: hidden;
+      white-space: nowrap;
+      font-family: var(--mono);
+      color: var(--blue-bright);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+    .oracle-strip span {
+      display: inline-block;
+      padding: 0.75rem 0;
+      animation: ticker 28s linear infinite;
+    }
+    @keyframes ticker { to { transform: translateX(-50%); } }
     .pricing-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -212,6 +354,11 @@
       font-weight: bold;
     }
     @media (max-width: 768px) {
+      .oracle-hero { padding-top: 6rem; text-align: center; }
+      .oracle-hero-wrap { grid-template-columns: 1fr; text-align: center; }
+      .hero-lede { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .hero-stats { grid-template-columns: 1fr; }
       .pricing-row { grid-template-columns: 1fr; }
       .features-grid { grid-template-columns: 1fr; }
       .flow-step { flex-direction: column; gap: 0.8rem; }
@@ -230,20 +377,53 @@
       <button class="nav-toggle" aria-label="Menu">☰</button>
       <ul class="nav-links">
         <li><a href="/">Home</a></li>
-        <li><a href="/#services">Services</a></li>
-        <li><a href="/cards">Cards</a></li>
-        <li><a href="/oracle" style="color:var(--blue-bright)">Oracle</a></li>
-        <li><a href="/#api">API</a></li>
-        <li><a href="https://darksol.net" target="_blank">darksol.net</a></li>
+        <li><a href="/cards">💳 Cards</a></li>
+        <li><a href="/oracle" style="color:var(--blue-bright)">🎲 Oracle</a></li>
+        <li><a href="/facilitator">🤝 Facilitator</a></li>
+        <li><a href="https://darksol.net/terminal" target="_blank">🖥️ Terminal</a></li>
+        <li><a href="https://casino.darksol.net" target="_blank">🎰 Casino</a></li>
+        <li><a href="https://builders.darksol.net" target="_blank">◆ Builders</a></li>
+        <li><a href="https://darksol.net" target="_blank">🌑 darksol.net</a></li>
       </ul>
     </div>
   </nav>
 
   <!-- Hero -->
   <section class="oracle-hero">
-    <h1 style="text-shadow: 0 0 40px var(--glow), 0 2px 20px rgba(0,0,0,0.95);">🎲 RANDOM ORACLE</h1>
-    <p class="subtitle" style="text-shadow: 0 2px 15px rgba(0,0,0,0.9); color: #fff;">On-Chain Verifiable RNG — Base Chain — x402 Payments</p>
+    <div class="oracle-hero-wrap">
+      <div class="oracle-hero-copy">
+        <div class="hero-eyebrow">Live on Base · Agent-native RNG</div>
+        <h1>RNG API.<br>CHAIN RECEIPTS.</h1>
+        <p class="subtitle" style="text-shadow: 0 2px 15px rgba(0,0,0,0.9); color: #fff;">Verifiable random generation for agents, apps, games, and microservices.</p>
+        <p class="hero-lede">
+          Call a normal REST endpoint. DARKSOL Oracle settles randomness on Base, returns the result, and includes a transaction proof your users can verify on-chain.
+        </p>
+        <div class="hero-actions">
+          <a class="cta-btn primary" href="#api-reference">View API</a>
+          <a class="cta-btn" href="https://basescan.org/address/0x4d2f471ae67b129bAda9cfC6224f0343c5C8fB5D" target="_blank">Verify Contract</a>
+        </div>
+        <div class="hero-stats" aria-label="Oracle highlights">
+          <div class="hero-stat"><strong>Base</strong><span>on-chain proof</span></div>
+          <div class="hero-stat"><strong>$0.05</strong><span>x402 from</span></div>
+          <div class="hero-stat"><strong>Free</strong><span>1M+ DARKSOL</span></div>
+        </div>
+      </div>
+      <div class="demo-card" aria-label="DARKSOL Oracle demo video">
+        <video class="demo-video" autoplay muted loop playsinline poster="/assets/darksol-banner.png">
+          <source src="/assets/darksol-oracle-demo.mp4" type="video/mp4">
+        </video>
+        <div class="demo-terminal">
+          <div><span class="blue">$</span> GET /oracle/random/number?min=1&amp;max=100</div>
+          <div><span class="ok">200 OK</span> <span class="dim">tx=0x76c38fbb... · chainId=8453</span></div>
+          <div>{ result: <span class="ok">77</span>, proof: <span class="blue">"verifiable_on_base"</span> }</div>
+        </div>
+      </div>
+    </div>
   </section>
+
+  <div class="oracle-strip" aria-hidden="true">
+    <span> API CALL → BASE TX → RANDOM GENERATED EVENT → VERIFIABLE PROOF → AGENT-READY JSON → x402 MICROPAYMENTS → DARKSOL HOLDER PASS → API CALL → BASE TX → RANDOM GENERATED EVENT → VERIFIABLE PROOF → AGENT-READY JSON → x402 MICROPAYMENTS → DARKSOL HOLDER PASS → </span>
+  </div>
 
   <!-- Contract -->
   <section class="section">
@@ -262,18 +442,32 @@
           <dd>onlyOwner (locked to API server)</dd>
           <dt>Entropy</dt>
           <dd>blockhash + prevrandao + sender + nonce</dd>
+          <dt>DARKSOL Token</dt>
+          <dd><a href="https://basescan.org/token/0x00cb1fbca324d51325a7264d54072bc073c28ba3" target="_blank">0x00cb1fbca324d51325a7264d54072bc073c28ba3</a></dd>
+          <dt>Holder Pass</dt>
+          <dd>1,000,000+ DARKSOL = free oracle calls</dd>
         </dl>
       </div>
     </div>
   </section>
 
-  <!-- Pricing -->
+  <!-- Access -->
   <section class="section">
     <div class="container">
-      <h2 class="section-title">// PRICING</h2>
-      <p class="section-sub">Pay-per-call via <a href="https://x402.org" target="_blank" style="color:var(--blue-bright);text-decoration:none;">x402</a> micropayments — USDC on Base. No API keys. No accounts.</p>
+      <h2 class="section-title">// ACCESS</h2>
+      <p class="section-sub">Hold DARKSOL for free oracle calls, or pay per request with <a href="https://x402.org" target="_blank" style="color:var(--blue-bright);text-decoration:none;">x402</a> USDC on Base.</p>
       <div class="about-panel">
         <div class="pricing-row">
+          <div class="price-tier fade-in">
+            <div class="tier-label">DARKSOL Holder</div>
+            <div class="tier-price">FREE</div>
+            <div class="tier-unit">1,000,000+ DARKSOL</div>
+            <div class="tier-endpoints">
+              all oracle endpoints<br>
+              signed wallet proof<br>
+              gas sponsored by us
+            </div>
+          </div>
           <div class="price-tier fade-in">
             <div class="tier-label">Basic</div>
             <div class="tier-price">$0.05</div>
@@ -306,15 +500,15 @@
       <div class="flow-steps">
         <div class="flow-step fade-in">
           <div class="flow-num">01</div>
-          <div class="flow-text"><strong>Request</strong> — Your agent or client sends a GET request to any endpoint. No API keys needed.</div>
+          <div class="flow-text"><strong>Request</strong> — Your agent sends a GET request to any endpoint. Public clients include <code style="color:var(--blue-bright)">x-darksol-wallet</code> and <code style="color:var(--blue-bright)">x-darksol-signature</code> headers for free holder access.</div>
         </div>
         <div class="flow-step fade-in">
           <div class="flow-num">02</div>
-          <div class="flow-text"><strong>Pay</strong> — Server responds with HTTP 402. Your x402 client automatically pays in USDC on Base.</div>
+          <div class="flow-text"><strong>Authenticate</strong> — The API checks the signed wallet's DARKSOL balance on Base. If it holds 1,000,000+ DARKSOL, the call is free. Otherwise the server returns HTTP 402 for x402 payment.</div>
         </div>
         <div class="flow-step fade-in">
           <div class="flow-num">03</div>
-          <div class="flow-text"><strong>Generate</strong> — We call <code style="color:var(--blue-bright)">random()</code> on-chain. We sponsor the gas — you just pay the API fee.</div>
+          <div class="flow-text"><strong>Generate</strong> — We call <code style="color:var(--blue-bright)">random()</code> on-chain and sponsor the gas. Holders pay nothing; non-holders pay only the API fee.</div>
         </div>
         <div class="flow-step fade-in">
           <div class="flow-num">04</div>
@@ -469,7 +663,7 @@
   </section>
 
   <!-- API -->
-  <section class="section">
+  <section class="section" id="api-reference">
     <div class="container">
       <h2 class="section-title">// API REFERENCE</h2>
       <p class="section-sub">Five endpoints. All return verifiable proofs.</p>
@@ -540,6 +734,33 @@
     </div>
   </section>
 
+  <!-- Holder Auth -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// HOLDER AUTH</h2>
+      <p class="section-sub">Public agents prove wallet ownership without giving us custody, keys, or an account login.</p>
+      <div class="about-panel">
+        <div class="response-json">
+curl "https://acp.darksol.net/oracle/random/number?min=1&amp;max=100" \<br>
+&nbsp;&nbsp;-H <span class="str">"x-darksol-wallet: 0xYourAgentWallet"</span> \<br>
+&nbsp;&nbsp;-H <span class="str">"x-darksol-signature: 0xSignature"</span>
+        </div>
+        <p style="color:#aaaac0;font-size:0.9rem;line-height:1.8;margin-top:1rem;">
+          Sign this exact message with the agent wallet, replacing the wallet address:
+        </p>
+        <div class="response-json" style="margin-top:0.8rem;">
+DARKSOL Oracle free access<br>
+Wallet: 0xYourAgentWallet<br>
+Chain: Base (8453)<br>
+Purpose: prove token-holder access without payment
+        </div>
+        <p style="color:#888;font-size:0.85rem;line-height:1.7;margin-top:1rem;">
+          Trusted DARKSOL apps like Clawsino can use the internal trusted-client header path instead of public signatures. Public clients should always use signed wallet proof so nobody can claim someone else's whale wallet.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <!-- Response Format -->
   <section class="section">
     <div class="container">
@@ -549,6 +770,12 @@
         <div class="response-json">
 {<br>
 &nbsp;&nbsp;<span class="key">"result"</span>: <span class="num">7</span>,<br>
+&nbsp;&nbsp;<span class="key">"access"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"mode"</span>: <span class="str">"darksol_holder_signed"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"paymentRequired"</span>: false,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"wallet"</span>: <span class="str">"0xAgentWallet..."</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"requiredBalance"</span>: <span class="str">"1000000"</span><br>
+&nbsp;&nbsp;},<br>
 &nbsp;&nbsp;<span class="key">"proof"</span>: {<br>
 &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"txHash"</span>: <span class="str">"0x76c38fbb..."</span>,<br>
 &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"blockNumber"</span>: <span class="num">12345678</span>,<br>
@@ -571,8 +798,9 @@
       <div class="about-panel">
         <div class="features-grid">
           <div class="feature-item fade-in">On-chain verifiable entropy</div>
-          <div class="feature-item fade-in">x402 micropayments (no API keys)</div>
-          <div class="feature-item fade-in">Gas sponsored (you just pay the fee)</div>
+          <div class="feature-item fade-in">Free for 1M+ DARKSOL token holders</div>
+          <div class="feature-item fade-in">x402 micropayments fallback (no accounts)</div>
+          <div class="feature-item fade-in">Gas sponsored by DARKSOL</div>
           <div class="feature-item fade-in">Proof in every response</div>
           <div class="feature-item fade-in">Base chain (fast, cheap)</div>
           <div class="feature-item fade-in">Agent-native REST API</div>
@@ -586,9 +814,24 @@
   <!-- Skill Download -->
   <section class="section">
     <div class="container">
-      <h2 class="section-title">// OPENCLAW SKILL</h2>
-      <p class="section-sub">Drop this into your OpenClaw agent and it can use the Random Oracle natively.</p>
-      <div class="about-panel" style="text-align:center;">
+      <h2 class="section-title">// AGENT SKILLS</h2>
+      <p class="section-sub">Drop this into Bankr or OpenClaw and your agent can use verifiable on-chain RNG natively.</p>
+      <div class="about-panel" style="text-align:center;display:flex;gap:1rem;justify-content:center;align-items:center;flex-wrap:wrap;">
+        <a href="/bankr-skill/darksol-random-oracle.md" download style="
+          display:inline-block;
+          font-family: var(--mono);
+          font-size: 0.85rem;
+          letter-spacing: 1px;
+          color: var(--blue-bright);
+          background: rgba(74,142,255,0.08);
+          border: 1px solid var(--blue);
+          border-radius: 6px;
+          padding: 0.7rem 2rem;
+          text-decoration: none;
+          transition: background 0.3s, transform 0.2s;
+        " onmouseover="this.style.background='rgba(74,142,255,0.18)'" onmouseout="this.style.background='rgba(74,142,255,0.08)'">
+          ⬇ BANKR SKILL
+        </a>
         <a href="/dist/darksol-random-oracle.skill" download style="
           display:inline-block;
           font-family: var(--mono);
@@ -602,10 +845,10 @@
           text-decoration: none;
           transition: background 0.3s, transform 0.2s;
         " onmouseover="this.style.background='rgba(74,142,255,0.18)'" onmouseout="this.style.background='rgba(74,142,255,0.08)'">
-          ⬇ DOWNLOAD .skill FILE
+          ⬇ OPENCLAW .skill
         </a>
-        <p style="color:#888;font-size:0.8rem;margin-top:1rem;">
-          Install: drop into <code style="color:var(--blue-bright);">~/.openclaw/skills/random-oracle/SKILL.md</code>
+        <p style="color:#888;font-size:0.8rem;margin-top:1rem;flex-basis:100%;">
+          Bankr: use the markdown skill as an instruction pack. OpenClaw: drop into <code style="color:var(--blue-bright);">~/.openclaw/skills/darksol-random-oracle/SKILL.md</code>
         </p>
       </div>
     </div>

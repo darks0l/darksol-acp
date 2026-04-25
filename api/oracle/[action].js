@@ -1,7 +1,19 @@
 const {
-  CONTRACT_ADDRESS, getProvider, checkPayment, fetchOnChainSeed,
-  deriveValue, toBoundedValue, formatResponse, parseIntQuery,
-} = require("./_lib");
+  CONTRACT_ADDRESS, DARKSOL_TOKEN, DARKSOL_FREE_THRESHOLD_TOKENS, getProvider, checkPayment, fetchOnChainSeed,
+  deriveValue, toBoundedValue, formatResponse, formatPendingResponse, parseIntQuery, getWalletProofMessage,
+} = require("../../lib/oracle");
+
+async function withOracleSeed(res, access, buildResult) {
+  try {
+    const meta = await fetchOnChainSeed();
+    return res.json(formatResponse(buildResult(meta), meta, access));
+  } catch (err) {
+    if (err && err.pending && err.txHash) {
+      return res.status(202).json(formatPendingResponse(err, access));
+    }
+    throw err;
+  }
+}
 
 module.exports = async (req, res) => {
   const action = req.query.action;
@@ -15,57 +27,64 @@ module.exports = async (req, res) => {
           status: "ok", contract: CONTRACT_ADDRESS, chain: "base", blockNumber,
           timestamp: new Date().toISOString(),
           pricing: { basic: "$0.05 (number, coin, dice)", premium: "$0.25 (sequence, shuffle)", payment: "x402 — USDC on Base" },
+          freeAccess: {
+            token: DARKSOL_TOKEN,
+            chain: "base",
+            requiredBalance: DARKSOL_FREE_THRESHOLD_TOKENS,
+            proof: "Sign the wallet proof message, then send x-darksol-wallet + x-darksol-signature headers.",
+            proofMessageTemplate: getWalletProofMessage("0x0000000000000000000000000000000000000000"),
+          },
         });
       }
 
       case "number": {
-        if (!(await checkPayment(req, res, "0.05"))) return;
+        const access = await checkPayment(req, res, "0.05");
+        if (!access) return;
         const min = parseIntQuery("min", req.query.min, { min: -1e9, max: 1e9, defaultValue: 1 });
         const max = parseIntQuery("max", req.query.max, { min: -1e9, max: 1e9, defaultValue: 10 });
         if (max < min) return res.status(400).json({ error: "max must be >= min" });
-        const meta = await fetchOnChainSeed();
-        return res.json(formatResponse(toBoundedValue(meta.seedValue, min, max), meta));
+        return withOracleSeed(res, access, (meta) => toBoundedValue(meta.seedValue, min, max));
       }
 
       case "coin": {
-        if (!(await checkPayment(req, res, "0.05"))) return;
-        const meta = await fetchOnChainSeed();
-        return res.json(formatResponse(toBoundedValue(meta.seedValue, 0, 1) === 0 ? "heads" : "tails", meta));
+        const access = await checkPayment(req, res, "0.05");
+        if (!access) return;
+        return withOracleSeed(res, access, (meta) => toBoundedValue(meta.seedValue, 0, 1) === 0 ? "heads" : "tails");
       }
 
       case "dice": {
-        if (!(await checkPayment(req, res, "0.05"))) return;
+        const access = await checkPayment(req, res, "0.05");
+        if (!access) return;
         const sides = parseIntQuery("sides", req.query.sides, { min: 2, max: 1000, defaultValue: 6 });
         const count = parseIntQuery("count", req.query.count, { min: 1, max: 100, defaultValue: 2 });
-        const meta = await fetchOnChainSeed();
-        const result = Array.from({ length: count }, (_, i) => toBoundedValue(deriveValue(meta.seedValue, i), 1, sides));
-        return res.json(formatResponse(result, meta));
+        return withOracleSeed(res, access, (meta) => Array.from({ length: count }, (_, i) => toBoundedValue(deriveValue(meta.seedValue, i), 1, sides)));
       }
 
       case "sequence": {
-        if (!(await checkPayment(req, res, "0.25"))) return;
+        const access = await checkPayment(req, res, "0.25");
+        if (!access) return;
         const count = parseIntQuery("count", req.query.count, { min: 1, max: 100, defaultValue: 5 });
         const min = parseIntQuery("min", req.query.min, { min: -1e9, max: 1e9, defaultValue: 1 });
         const max = parseIntQuery("max", req.query.max, { min: -1e9, max: 1e9, defaultValue: 50 });
         if (max < min) return res.status(400).json({ error: "max must be >= min" });
-        const meta = await fetchOnChainSeed();
-        const result = Array.from({ length: count }, (_, i) => toBoundedValue(deriveValue(meta.seedValue, i), min, max));
-        return res.json(formatResponse(result, meta));
+        return withOracleSeed(res, access, (meta) => Array.from({ length: count }, (_, i) => toBoundedValue(deriveValue(meta.seedValue, i), min, max)));
       }
 
       case "shuffle": {
-        if (!(await checkPayment(req, res, "0.25"))) return;
+        const access = await checkPayment(req, res, "0.25");
+        if (!access) return;
         const rawItems = req.query.items;
         if (!rawItems || typeof rawItems !== "string") return res.status(400).json({ error: "items query parameter required (comma-separated)" });
         const items = rawItems.split(",").map(s => s.trim()).filter(s => s.length > 0);
         if (items.length < 2) return res.status(400).json({ error: "At least 2 items required" });
-        const meta = await fetchOnChainSeed();
-        const shuffled = [...items];
-        for (let i = shuffled.length - 1; i > 0; i--) {
-          const j = toBoundedValue(deriveValue(meta.seedValue, i), 0, i);
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        return res.json(formatResponse(shuffled, meta));
+        return withOracleSeed(res, access, (meta) => {
+          const shuffled = [...items];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = toBoundedValue(deriveValue(meta.seedValue, i), 0, i);
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          return shuffled;
+        });
       }
 
       default:

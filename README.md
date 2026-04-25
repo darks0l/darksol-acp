@@ -34,7 +34,7 @@ curl https://acp.darksol.net/api/health
   "status": "operational",
   "agent": "DARKSOL",
   "chain": "base",
-  "services": { "ai": "online", "onchain": "online" }
+  "services": { "ai": "online", "onchain": "online", "transactions": "online", "negotiation": "online", "policies": "online", "webhooks": "online" }
 }
 ```
 
@@ -69,6 +69,14 @@ curl https://acp.darksol.net/api/price/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA0291
 ```bash
 curl "https://acp.darksol.net/oracle/random/coin"
 ```
+
+### Install the Bankr Random Oracle skill
+
+```bash
+curl https://acp.darksol.net/bankr-skill/darksol-random-oracle.md
+```
+
+Bankr agents can use the skill for verifiable coin flips, dice rolls, random sequences, shuffles, raffles, loot drops, simulations, and game mechanics. Results include a Base proof transaction.
 
 ## AI Services
 
@@ -208,19 +216,43 @@ curl -X POST https://acp.darksol.net/api/jobs/submit \
 
 ## Onchain Randomness Oracle
 
-Verifiable randomness derived from Base block data. Paid via x402 (USDC on Base).
+Verifiable randomness derived from Base block data. DARKSOL token holders get free API calls; everyone else can pay per request via x402 (USDC on Base). The API sponsors the gas and returns an on-chain proof/receipt.
 
-| Endpoint | Description | Price |
-|----------|-------------|-------|
-| `/oracle/random/number?min=1&max=100` | Random number in range | $0.05 |
-| `/oracle/random/coin` | Heads or tails | $0.05 |
-| `/oracle/random/dice?sides=6&count=2` | Roll dice | $0.05 |
-| `/oracle/random/sequence?length=10&min=1&max=100` | Random sequence | $0.25 |
-| `/oracle/random/shuffle?items=a,b,c,d` | Shuffle items | $0.25 |
+**DARKSOL holder pass:** wallets holding `>= 1,000,000 DARKSOL` on Base call every oracle endpoint for free.
+
+- DARKSOL token: `0x00cb1fbca324d51325a7264d54072bc073c28ba3`
+- Oracle contract: `0x4d2f471ae67b129bAda9cfC6224f0343c5C8fB5D`
+- Public free access: sign wallet proof and send `x-darksol-wallet` + `x-darksol-signature`
+- Trusted DARKSOL apps: internal trusted-client header path for server-to-server calls
+
+| Endpoint | Description | Holder Price | x402 Price |
+|----------|-------------|--------------|------------|
+| `/oracle/random/number?min=1&max=100` | Random number in range | Free | $0.05 |
+| `/oracle/random/coin` | Heads or tails | Free | $0.05 |
+| `/oracle/random/dice?sides=6&count=2` | Roll dice | Free | $0.05 |
+| `/oracle/random/sequence?count=10&min=1&max=100` | Random sequence | Free | $0.25 |
+| `/oracle/random/shuffle?items=a,b,c,d` | Shuffle items | Free | $0.25 |
 
 ```bash
+# x402 fallback path
 curl "https://acp.darksol.net/oracle/random/dice?sides=20&count=1"
+
+# DARKSOL holder path
+curl "https://acp.darksol.net/oracle/random/number?min=1&max=100" \
+  -H "x-darksol-wallet: 0xYourAgentWallet" \
+  -H "x-darksol-signature: 0xSignature"
 ```
+
+Sign this exact message with the agent wallet, replacing the wallet address:
+
+```text
+DARKSOL Oracle free access
+Wallet: 0xYourAgentWallet
+Chain: Base (8453)
+Purpose: prove token-holder access without payment
+```
+
+Successful responses include `access.mode` (`darksol_holder_signed`, `darksol_holder_trusted`, or `x402_settled`) plus the normal `proof.txHash` for on-chain verification. If payment settles but the oracle transaction confirmation exceeds the request window, the API returns HTTP `202` with `status: "pending"`, `access.payment.transaction`, and `pending.txHash` so clients can show proof and retry/check shortly instead of treating the settled payment as a hard failure.
 
 ## Prepaid Cards
 
@@ -243,7 +275,152 @@ curl -X POST https://acp.darksol.net/api/cards/order \
 curl "https://acp.darksol.net/api/cards/status?tradeId=<id>"
 ```
 
-**Denominations:** $10–$1,000 | **Markup:** ~6% total (3% service + 3% provider)
+**Denominations:** $10–$1,000 | **Markup:** ~6% total standard (3% DARKSOL service + ~3% provider). **1M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card fees still apply.
+
+## Multi-Step Transactions
+
+Chain multiple ACP operations atomically with dependency resolution. Supports dry-run simulation before committing.
+
+### Create a transaction (dry-run)
+
+```bash
+curl -X POST https://acp.darksol.net/api/transactions/create \
+  -H "Content-Type: application/json" \
+  -d '{
+    "dryRun": true,
+    "agentId": "agent-001",
+    "steps": [
+      { "service": "context-compression", "requirements": { "context": "..." } },
+      { "service": "intent-routing", "requirements": { "messages": [] }, "dependsOn": 0 }
+    ]
+  }'
+```
+
+**Returns:** transaction object with simulation results (cost estimates, step validation, dependency check).
+
+### Execute a transaction
+
+```bash
+# Create
+curl -X POST https://acp.darksol.net/api/transactions/create \
+  -H "Content-Type: application/json" \
+  -d '{ "steps": [{ "service": "context-compression", "requirements": { "context": "..." } }] }'
+
+# Execute
+curl -X POST https://acp.darksol.net/api/transactions/<txId> \
+  -H "Content-Type: application/json" \
+  -d '{ "action": "execute" }'
+
+# Complete a step
+curl -X POST https://acp.darksol.net/api/transactions/<txId> \
+  -H "Content-Type: application/json" \
+  -d '{ "action": "completeStep", "stepIndex": 0, "result": { "compressed": "..." } }'
+```
+
+Failed steps trigger automatic rollback logging. Built-in retry with configurable exponential backoff and jitter for transient failures.
+
+## Receipt Verification
+
+Verify x402 payment receipts on-chain with cryptographic proofs. Receipts are verified against Base chain ERC-20 Transfer events and optionally signed by the server for attestation.
+
+```bash
+curl -X POST https://acp.darksol.net/api/receipts/verify \
+  -H "Content-Type: application/json" \
+  -d '{
+    "txHash": "0x...",
+    "from": "0x...",
+    "to": "0x...",
+    "amount": "50000000",
+    "service": "context-compression"
+  }'
+```
+
+**Checks:** transaction exists, confirmed, correct recipient, correct amount, correct asset, receipt hash integrity.
+
+### Verify a signed receipt
+
+```bash
+curl -X POST https://acp.darksol.net/api/receipts/verify \
+  -H "Content-Type: application/json" \
+  -d '{ "action": "verifySignature", "receipt": { ... } }'
+```
+
+## Agent-to-Agent Negotiation
+
+Price discovery protocol between agents. Open offers, counter-offers, accept/reject — with configurable TTL and round limits.
+
+```bash
+# Open a negotiation
+curl -X POST https://acp.darksol.net/api/negotiate/open \
+  -H "Content-Type: application/json" \
+  -d '{
+    "initiator": "agent-buyer",
+    "responder": "agent-seller",
+    "service": "context-compression",
+    "offer": { "amount": 0.02, "currency": "USDC" }
+  }'
+
+# Counter-offer
+curl -X POST https://acp.darksol.net/api/negotiate/counter \
+  -H "Content-Type: application/json" \
+  -d '{ "negotiationId": "<id>", "agentId": "agent-seller", "amount": 0.04 }'
+
+# Accept
+curl -X POST https://acp.darksol.net/api/negotiate/accept \
+  -H "Content-Type: application/json" \
+  -d '{ "negotiationId": "<id>", "agentId": "agent-buyer" }'
+```
+
+**Actions:** `open`, `counter`, `accept`, `reject`, `status`, `list`
+
+## Spending Policies
+
+Set per-agent, per-service, and per-time-period spending limits. All transactions can be checked against policies before execution.
+
+```bash
+# Create a policy (max $10/day per agent)
+curl -X POST https://acp.darksol.net/api/policies/create \
+  -H "Content-Type: application/json" \
+  -d '{ "agentId": "agent-001", "period": "day", "maxAmount": 10 }'
+
+# Check if a spend is allowed
+curl -X POST https://acp.darksol.net/api/policies/check \
+  -H "Content-Type: application/json" \
+  -d '{ "agentId": "agent-001", "service": "context-compression", "amount": 0.05 }'
+
+# Record a spend
+curl -X POST https://acp.darksol.net/api/policies/record \
+  -H "Content-Type: application/json" \
+  -d '{ "agentId": "agent-001", "service": "context-compression", "amount": 0.05 }'
+```
+
+**Actions:** `create`, `get`, `list`, `update`, `delete`, `check`, `record`
+**Periods:** `hour`, `day`, `week`, `month`
+
+## Webhook Notifications
+
+Subscribe to transaction lifecycle events. Payloads are signed with HMAC for verification.
+
+```bash
+# Register a webhook
+curl -X POST https://acp.darksol.net/api/webhooks/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://your-server.com/webhook",
+    "events": ["transaction.confirmed", "transaction.failed", "negotiation.accepted"],
+    "secret": "your-webhook-secret"
+  }'
+
+# List available event types
+curl https://acp.darksol.net/api/webhooks/events
+
+# Send a test delivery
+curl -X POST https://acp.darksol.net/api/webhooks/test \
+  -H "Content-Type: application/json" \
+  -d '{ "id": "<webhookId>" }'
+```
+
+**Events:** `transaction.pending`, `transaction.confirmed`, `transaction.failed`, `transaction.retrying`, `job.accepted`, `job.completed`, `job.failed`, `negotiation.opened`, `negotiation.counter`, `negotiation.accepted`, `negotiation.rejected`, `policy.violation`
 
 ## API Reference
 
@@ -257,6 +434,12 @@ curl "https://acp.darksol.net/api/cards/status?tradeId=<id>"
 | `/api/cards/catalog` | GET | Prepaid card catalog |
 | `/api/cards/order` | POST | Order a prepaid card |
 | `/api/cards/status` | GET | Check card order status |
+| `/api/transactions/create` | POST | Create multi-step transaction |
+| `/api/transactions/:id` | GET/POST | Get status / execute / complete steps |
+| `/api/receipts/verify` | POST | Verify payment receipt on-chain |
+| `/api/negotiate/:action` | GET/POST | Agent negotiation protocol |
+| `/api/policies/:action` | GET/POST | Spending policy management |
+| `/api/webhooks/:action` | GET/POST | Webhook registration & management |
 
 ## Architecture
 
@@ -264,10 +447,14 @@ curl "https://acp.darksol.net/api/cards/status?tradeId=<id>"
 ACP Job Request
   → Vercel API route (acp.darksol.net)
     → validates + routes by service type
-    → AI jobs      → Ollama local models (lfm2 / qwen3-vl)
-    → Onchain jobs → deploy from audited templates (ethers.js)
-    → Price oracle → direct DEX router queries (no third-party)
-    → Cards        → crypto-to-prepaid pipeline
+    → AI jobs        → Ollama local models (lfm2 / qwen3-vl)
+    → Onchain jobs   → deploy from audited templates (ethers.js)
+    → Price oracle   → direct DEX router queries (no third-party)
+    → Cards          → crypto-to-prepaid pipeline
+    → Transactions   → multi-step atomic execution with dry-run
+    → Negotiation    → agent-to-agent price discovery
+    → Policies       → spending limit enforcement
+    → Webhooks       → event notification dispatch
   → Return deliverable to ACP
 ```
 

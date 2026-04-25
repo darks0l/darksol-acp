@@ -1,0 +1,39 @@
+# Changelog
+
+## [1.1.0] - 2026-04-03
+
+### Added
+- **Multi-step transactions** — Chain multiple ACP operations atomically with dependency resolution (`POST /api/transactions/create`)
+- **Transaction simulation / dry-run** — Validate and cost-estimate transactions before executing on-chain (`dryRun: true`)
+- **Receipt verification** — Validate x402 payment receipts with on-chain cryptographic proof and server-signed attestations (`POST /api/receipts/verify`)
+- **Agent-to-agent negotiation** — Price discovery protocol with offers, counter-offers, accept/reject, and expiry (`/api/negotiate/:action`)
+- **Spending policies** — Per-agent, per-service, and per-time-period spending limits with policy enforcement (`/api/policies/:action`)
+- **Webhook notifications** — Subscribe to transaction events (pending, confirmed, failed), negotiation updates, and policy violations (`/api/webhooks/:action`)
+- **Transaction retry with backoff** — Configurable exponential backoff with jitter for failed on-chain submissions
+
+### Changed
+- Health endpoint now reports status of new subsystems (transactions, negotiation, policies, webhooks)
+
+## [1.0.2] - 2025-12-01
+
+### Added
+- Centralized version from package.json
+- Prepaid cards support in job submit router
+
+## [1.0.1] - 2025-11-15
+
+### Added
+- x402 v2 compliance with Bazaar extensions
+- OpenAPI discovery endpoint
+- x402 discovery endpoint
+
+## [1.0.0] - 2025-11-01
+
+### Added
+- Initial release
+- AI services: context compression, intent routing, vision analysis
+- Onchain services: staking pool deploy, token locker deploy
+- Price oracle (direct DEX queries on Base)
+- Random oracle with on-chain verifiable randomness
+- Prepaid cards (crypto to Visa/Mastercard)
+- x402 payment protocol support

@@ -5,7 +5,7 @@ description: Order virtual prepaid Visa/Mastercard cards with crypto via the DAR
 
 # DARKSOL Prepaid Cards
 
-Order virtual prepaid Visa/Mastercard cards paid with crypto. No KYC. Cards emailed directly to the buyer.
+Order virtual prepaid Visa/Mastercard cards paid with crypto. No KYC. Cards emailed directly to the buyer. Wallets holding 1,000,000+ DARKSOL on Base can waive the DARKSOL service fee with signed holder proof.
 
 ## API Base
 
@@ -44,11 +44,29 @@ Content-Type: application/json
 - `tickerFrom` — crypto to pay with (defaults to `usdc`)
 - `networkFrom` — network to pay on (defaults to `base`)
 - `refundAddress` — crypto return address if order fails
+- `holderWallet` / `holderSignature` — signed 1M+ DARKSOL holder proof for 0% DARKSOL service fee
+
+Holder proof can also be sent as headers:
+- `x-darksol-wallet`
+- `x-darksol-signature`
+
+Proof message template:
+```text
+DARKSOL prepaid card holder fee waiver
+Wallet: <wallet>
+Chain: Base (8453)
+Purpose: prove 1M+ DARKSOL holder access without paying the DARKSOL service fee
+```
 
 **Response:**
 ```json
 {
   "success": true,
+  "pricing": {
+    "darksolServiceFeePercent": 0,
+    "holderDiscount": true,
+    "providerFeeNote": "Provider/card issuance fees are charged by the card provider and are not waived by DARKSOL holder status."
+  },
   "order": {
     "tradeId": "abc123",
     "paymentAddress": "T9yD14Nj9j...",
@@ -82,7 +100,9 @@ Returns order status and payment confirmation.
 
 ## Pricing
 
-3% service fee + ~3% provider issuance fee on all denominations.
+Standard orders pay a 3% DARKSOL service fee + the provider/card issuance fee. Wallets holding 1,000,000+ DARKSOL on Base can prove ownership and pay 0% DARKSOL service fee.
+
+Important: holder status waives only DARKSOL's service fee. Provider/card issuance fees are charged by the card provider and still apply.
 
 | Card | You Pay |
 |------|---------|
@@ -130,3 +150,15 @@ curl -X POST https://acp.darksol.net/api/cards/order \
   -H "Content-Type: application/json" \
   -d '{"provider":"swype","amount":50,"email":"me@agent.ai","tickerFrom":"btc","networkFrom":"mainnet"}'
 ```
+
+## Example: DARKSOL Holder Fee Waiver
+
+```bash
+curl -X POST https://acp.darksol.net/api/cards/order \
+  -H "Content-Type: application/json" \
+  -H "x-darksol-wallet: 0xYourWallet" \
+  -H "x-darksol-signature: 0xSignedProof" \
+  -d '{"provider":"swype","amount":50,"email":"me@agent.ai"}'
+```
+
+If the wallet holds 1,000,000+ DARKSOL on Base and the signature matches, the API sends `card_markup=0` to the provider. Otherwise it falls back to the standard 3% DARKSOL service fee.
