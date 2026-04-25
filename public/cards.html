@@ -35,6 +35,44 @@
       font-size: 1rem;
       margin-bottom: 0;
     }
+    .demo-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(106,176,255,0.32);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(18,31,61,0.82), rgba(3,5,13,0.88));
+      box-shadow: 0 30px 90px rgba(0,0,0,0.38), 0 0 55px rgba(74,142,255,0.18);
+      margin-top: 2rem;
+    }
+    .demo-card::before {
+      content: '';
+      position: absolute;
+      inset: -45%;
+      background: radial-gradient(circle at 50% 50%, rgba(106,176,255,0.17), transparent 42%);
+      animation: orbit-glow 8s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes orbit-glow { to { transform: rotate(360deg); } }
+    .demo-video {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border);
+      background: #000;
+    }
+    .demo-terminal {
+      position: relative;
+      padding: 1rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: #d7e6ff;
+      line-height: 1.7;
+    }
+    .demo-terminal .ok { color: var(--green); }
+    .demo-terminal .dim { color: var(--text-dim); }
+    .demo-terminal .blue { color: var(--blue-bright); }
     .pricing-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -201,8 +239,20 @@
 
   <!-- Hero -->
   <section class="cards-hero">
-    <h1 style="text-shadow: 0 0 40px var(--glow), 0 2px 20px rgba(0,0,0,0.95);">💳 PREPAID CARDS</h1>
-    <p class="subtitle" style="text-shadow: 0 2px 15px rgba(0,0,0,0.9); color: #fff;">Crypto → Virtual Visa/Mastercard — No KYC — Built for Agents</p>
+    <div class="container">
+      <h1 style="text-shadow: 0 0 40px var(--glow), 0 2px 20px rgba(0,0,0,0.95);">💳 PREPAID CARDS</h1>
+      <p class="subtitle" style="text-shadow: 0 2px 15px rgba(0,0,0,0.9); color: #fff;">Crypto → Virtual Visa/Mastercard — No KYC — Built for Agents</p>
+      <div class="demo-card" aria-label="DARKSOL Cards demo video">
+        <video class="demo-video" autoplay muted loop playsinline poster="/assets/darksol-banner.png">
+          <source src="/assets/darksol-cards-demo.mp4" type="video/mp4">
+        </video>
+        <div class="demo-terminal">
+          <div><span class="blue">$</span> POST /api/cards/create</div>
+          <div><span class="ok">202 ACCEPTED</span> <span class="dim">no_kyc=true · asset=USDC · amount=$100</span></div>
+          <div>{ status: <span class="ok">"card_ready"</span>, delivery: <span class="blue">"agent_first"</span> }</div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- Pricing -->
