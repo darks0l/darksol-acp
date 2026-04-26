@@ -1,4 +1,11 @@
 const { ethers } = require('ethers');
+const {
+  getCatalog: getSpendCatalog,
+  quoteSpend,
+  createCardOrder: createSpendCardOrder,
+  getProviderStatus: getSpendProviderStatus,
+  getReceipt: getSpendReceipt,
+} = require('../../lib/spend');
 
 const TROCADOR_BASE = 'https://api.trocador.app';
 const CARD_MARKUP = 3;
@@ -349,11 +356,26 @@ async function handleStatus(req, res) {
   }
 }
 
+function sendSpend(res, result) {
+  return res.status(result.status || 200).json(result.body || result);
+}
+
 module.exports = async (req, res) => {
   const action = getAction(req);
 
   try {
     switch (action) {
+      case 'spend-catalog':
+        return res.json(getSpendCatalog());
+      case 'spend-quote':
+        if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed', message: 'Use POST' });
+        return sendSpend(res, await quoteSpend(req));
+      case 'spend-order':
+        return sendSpend(res, await createSpendCardOrder(req));
+      case 'spend-status':
+        return sendSpend(res, await getSpendProviderStatus(req.query.orderId || req.query.tradeId));
+      case 'spend-receipt':
+        return sendSpend(res, await getSpendReceipt(req.query.orderId || req.query.tradeId));
       case 'catalog':
         return handleCatalog(req, res);
       case 'download-skill':
@@ -367,7 +389,7 @@ module.exports = async (req, res) => {
       default:
         return res.status(404).json({
           error: `Unknown action: ${action}`,
-          available: ['catalog', 'download-skill', 'order', 'stats', 'status'],
+          available: ['catalog', 'download-skill', 'order', 'stats', 'status', 'spend-catalog', 'spend-quote', 'spend-order', 'spend-status', 'spend-receipt'],
         });
     }
   } catch (err) {
