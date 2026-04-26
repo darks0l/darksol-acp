@@ -9,7 +9,7 @@
 
 **Agent Commerce Protocol execution layer — autonomous AI inference, onchain deployments, and real-world payments on Base.**
 
-DARKSOL ACP is a Vercel-hosted service that accepts job requests via the Agent Commerce Protocol and routes them to local AI models (Ollama) or onchain contract deployment pipelines. It also serves live price oracles, an onchain randomness oracle, and crypto-to-prepaid-card payments — all on Base chain.
+DARKSOL ACP is a Vercel-hosted service that accepts job requests via the Agent Commerce Protocol and routes them to local AI models (Ollama), onchain contract deployment pipelines, and real-world spend rails. It serves live price oracles, an onchain randomness oracle, the DARKSOL Spend Router, and crypto-to-prepaid-card payments — all on Base chain.
 
 [![npm](https://img.shields.io/npm/v/darksol-acp)](https://www.npmjs.com/package/darksol-acp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-gold.svg)](https://opensource.org/licenses/MIT)
@@ -254,15 +254,51 @@ Purpose: prove token-holder access without payment
 
 Successful responses include `access.mode` (`darksol_holder_signed`, `darksol_holder_trusted`, or `x402_settled`) plus the normal `proof.txHash` for on-chain verification. If payment settles but the oracle transaction confirmation exceeds the request window, the API returns HTTP `202` with `status: "pending"`, `access.payment.transaction`, and `pending.txHash` so clients can show proof and retry/check shortly instead of treating the settled payment as a hard failure.
 
+## DARKSOL Spend Router
+
+Unified crypto-to-real-world spend rails for humans, builders, and agents. Cards are live now; gift cards, mobile topups, and bill pay are the next route categories.
+
+```bash
+# Browse all spend routes
+curl https://acp.darksol.net/api/spend/catalog
+
+# Quote a spend order before creating it
+curl -X POST https://acp.darksol.net/api/spend/quote \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route": "cards.virtual",
+    "provider": "swype",
+    "amount": 50
+  }'
+
+# Create a spend order
+curl -X POST https://acp.darksol.net/api/spend/order \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route": "cards.virtual",
+    "provider": "swype",
+    "amount": 50,
+    "email": "you@example.com"
+  }'
+
+# Check status / get receipt
+curl "https://acp.darksol.net/api/spend/status?orderId=<id>"
+curl "https://acp.darksol.net/api/spend/receipt?orderId=<id>"
+```
+
+**Live route:** `cards.virtual` — virtual Visa/Mastercard, no KYC up to $1,000 per card, email delivery, Apple Pay & Google Pay compatible.
+
+**Standard fee estimate:** ~6% total (3% DARKSOL service + ~3% provider/card issuance fee). **10M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card fees still apply.
+
 ## Prepaid Cards
 
-Convert crypto to virtual Visa/Mastercard. No KYC. Apple Pay & Google Pay compatible.
+Legacy/direct card endpoints remain available while the Spend Router becomes the umbrella API.
 
 ```bash
 # Browse card catalog
 curl https://acp.darksol.net/api/cards/catalog
 
-# Order a card
+# Order a card directly
 curl -X POST https://acp.darksol.net/api/cards/order \
   -H "Content-Type: application/json" \
   -d '{
@@ -274,8 +310,6 @@ curl -X POST https://acp.darksol.net/api/cards/order \
 # Check order status
 curl "https://acp.darksol.net/api/cards/status?tradeId=<id>"
 ```
-
-**Denominations:** $10–$1,000 | **Markup:** ~6% total standard (3% DARKSOL service + ~3% provider). **10M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card fees still apply.
 
 ## Multi-Step Transactions
 

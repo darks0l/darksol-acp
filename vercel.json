@@ -17,6 +17,7 @@
     { "source": "/mcp/tools/list", "destination": "/api/mcp/tools-list" },
     { "source": "/mcp/tools/call", "destination": "/api/mcp/tools-call" },
     { "source": "/api/cards/:action", "destination": "/api/cards/:action" },
+    { "source": "/api/spend/:action", "destination": "/api/spend/:action" },
     { "source": "/api/transactions/:action", "destination": "/api/transactions/:action" },
     { "source": "/api/receipts/verify", "destination": "/api/receipts/verify" },
     { "source": "/api/:path*", "destination": "/api/:path*" },
@@ -46,7 +47,7 @@
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },
         { "key": "Access-Control-Allow-Methods", "value": "GET, POST, OPTIONS" },
-        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Authorization" }
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Authorization, x-darksol-wallet, x-darksol-signature, x-darksol-trusted-secret" }
       ]
     }
   ]
