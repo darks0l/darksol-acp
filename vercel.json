@@ -18,6 +18,7 @@
     { "source": "/mcp/tools/call", "destination": "/api/mcp/tools-call" },
     { "source": "/api/cards/:action", "destination": "/api/cards/:action" },
     { "source": "/api/spend/catalog", "destination": "/api/cards/spend-catalog" },
+    { "source": "/api/spend/giftcards", "destination": "/api/cards/spend-giftcards" },
     { "source": "/api/spend/quote", "destination": "/api/cards/spend-quote" },
     { "source": "/api/spend/order", "destination": "/api/cards/spend-order" },
     { "source": "/api/spend/status", "destination": "/api/cards/spend-status" },

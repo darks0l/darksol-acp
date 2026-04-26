@@ -1,6 +1,7 @@
 const { ethers } = require('ethers');
 const {
   getCatalog: getSpendCatalog,
+  getGiftCardCatalog,
   quoteSpend,
   createCardOrder: createSpendCardOrder,
   getProviderStatus: getSpendProviderStatus,
@@ -367,6 +368,8 @@ module.exports = async (req, res) => {
     switch (action) {
       case 'spend-catalog':
         return res.json(getSpendCatalog());
+      case 'spend-giftcards':
+        return sendSpend(res, await getGiftCardCatalog(req.query.country));
       case 'spend-quote':
         if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed', message: 'Use POST' });
         return sendSpend(res, await quoteSpend(req));
@@ -389,7 +392,7 @@ module.exports = async (req, res) => {
       default:
         return res.status(404).json({
           error: `Unknown action: ${action}`,
-          available: ['catalog', 'download-skill', 'order', 'stats', 'status', 'spend-catalog', 'spend-quote', 'spend-order', 'spend-status', 'spend-receipt'],
+          available: ['catalog', 'download-skill', 'order', 'stats', 'status', 'spend-catalog', 'spend-giftcards', 'spend-quote', 'spend-order', 'spend-status', 'spend-receipt'],
         });
     }
   } catch (err) {

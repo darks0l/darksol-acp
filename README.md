@@ -294,6 +294,19 @@ curl -X POST https://acp.darksol.net/api/spend/quote \
     "name": "DARKSOL invoice"
   }'
 
+# Browse gift cards and quote an order
+curl "https://acp.darksol.net/api/spend/giftcards?country=US"
+curl -X POST https://acp.darksol.net/api/spend/quote \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route": "giftcards.digital",
+    "productId": "<giftcard product id>",
+    "amount": 25,
+    "email": "you@example.com",
+    "tickerFrom": "usdc",
+    "networkFrom": "base"
+  }'
+
 # Check status / get receipt
 curl "https://acp.darksol.net/api/spend/status?orderId=<id>"
 curl "https://acp.darksol.net/api/spend/receipt?orderId=<id>"
@@ -302,8 +315,9 @@ curl "https://acp.darksol.net/api/spend/receipt?orderId=<id>"
 **Live routes:**
 - `cards.virtual` — virtual Visa/Mastercard, no KYC up to $1,000 per card, email delivery, Apple Pay & Google Pay compatible.
 - `payments.anonpay` — Trocador AnonPay indirect-mode crypto checkout links for invoices, tips, donations, services, and agent-to-agent payment requests. Receiver selects `tickerTo`, `networkTo`, and receiving `address`; payer can use Trocador-supported crypto routes.
+- `giftcards.digital` — Trocador digital gift-card catalog/order route. Browse with optional country, order by `productId`, status through the regular trade endpoint.
 
-**Card fee estimate:** ~6% total (3% DARKSOL service + ~3% provider/card issuance fee). **10M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card fees still apply.
+**Card/gift-card fee estimate:** cards use ~6% total (3% DARKSOL service + ~3% provider/card issuance fee). Gift cards can apply DARKSOL markup via Trocador `card_markup`; provider/seller spread comes from the live provider quote. **10M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card/seller fees still apply.
 
 ## Prepaid Cards
 
