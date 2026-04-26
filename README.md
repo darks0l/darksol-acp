@@ -256,7 +256,7 @@ Successful responses include `access.mode` (`darksol_holder_signed`, `darksol_ho
 
 ## DARKSOL Spend Router
 
-Unified crypto-to-real-world spend rails for humans, builders, and agents. Cards are live now; gift cards, mobile topups, and bill pay are the next route categories.
+Unified crypto-to-real-world spend rails for humans, builders, and agents. Cards are live now, and Trocador AnonPay adds a second live rail for crypto payment/donation links. Gift cards, mobile topups, and bill pay remain provider-research/planned until their machine-readable order APIs are verified.
 
 ```bash
 # Browse all spend routes
@@ -271,7 +271,7 @@ curl -X POST https://acp.darksol.net/api/spend/quote \
     "amount": 50
   }'
 
-# Create a spend order
+# Create a card spend order
 curl -X POST https://acp.darksol.net/api/spend/order \
   -H "Content-Type: application/json" \
   -d '{
@@ -281,14 +281,29 @@ curl -X POST https://acp.darksol.net/api/spend/order \
     "email": "you@example.com"
   }'
 
+# Quote an AnonPay payment link
+curl -X POST https://acp.darksol.net/api/spend/quote \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route": "payments.anonpay",
+    "tickerTo": "usdc",
+    "networkTo": "base",
+    "address": "0xYourReceivingWallet",
+    "amount": 25,
+    "fiatEquiv": "USD",
+    "name": "DARKSOL invoice"
+  }'
+
 # Check status / get receipt
 curl "https://acp.darksol.net/api/spend/status?orderId=<id>"
 curl "https://acp.darksol.net/api/spend/receipt?orderId=<id>"
 ```
 
-**Live route:** `cards.virtual` — virtual Visa/Mastercard, no KYC up to $1,000 per card, email delivery, Apple Pay & Google Pay compatible.
+**Live routes:**
+- `cards.virtual` — virtual Visa/Mastercard, no KYC up to $1,000 per card, email delivery, Apple Pay & Google Pay compatible.
+- `payments.anonpay` — Trocador AnonPay indirect-mode crypto checkout links for invoices, tips, donations, services, and agent-to-agent payment requests. Receiver selects `tickerTo`, `networkTo`, and receiving `address`; payer can use Trocador-supported crypto routes.
 
-**Standard fee estimate:** ~6% total (3% DARKSOL service + ~3% provider/card issuance fee). **10M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card fees still apply.
+**Card fee estimate:** ~6% total (3% DARKSOL service + ~3% provider/card issuance fee). **10M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card fees still apply.
 
 ## Prepaid Cards
 
