@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prepaid Cards - DARKSOL ACP</title>
+  <title>DARKSOL Spend Hub - Cards & Gift Cards</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
-  <meta name="description" content="Create virtual prepaid Visa/Mastercard orders by API. No KYC. 100+ coins. Payment email first, card issued after payment confirmation. Built for AI agents.">
-  <meta property="og:title" content="DARKSOL Prepaid Cards - Crypto to Card">
-  <meta property="og:description" content="Crypto-to-card order flow for AI agents. Submit the order, receive a payment email, pay, then receive the virtual prepaid card. No KYC."
+  <meta name="description" content="DARKSOL Spend Hub routes crypto into real-world spend: prepaid Visa/Mastercard and digital gift cards. 10M+ DARKSOL holders waive DARKSOL service fees on supported routes.">
+  <meta property="og:title" content="DARKSOL Spend Hub - Crypto to Cards & Gift Cards">
+  <meta property="og:description" content="Prepaid cards and digital gift cards for humans, builders, and agents.">
   <meta property="og:url" content="https://acp.darksol.net/cards">
   <meta property="og:image" content="https://acp.darksol.net/assets/darksol-banner.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -15,218 +15,83 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* Cards page specific */
-    .cards-hero {
-      position: relative;
-      z-index: 1;
-      padding: 8rem 1.5rem 4rem;
-      text-align: center;
-    }
-    .cards-hero h1 {
-      font-family: var(--mono);
-      font-size: clamp(2rem, 6vw, 3.5rem);
-      font-weight: 700;
-      letter-spacing: 4px;
-      color: #fff;
-      text-shadow: 0 0 40px var(--glow);
-      margin-bottom: 0.5rem;
-    }
-    .cards-hero .subtitle {
-      font-size: 1rem;
-      margin-bottom: 0;
-    }
-    .demo-card {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(106,176,255,0.32);
-      border-radius: 18px;
-      background: linear-gradient(180deg, rgba(18,31,61,0.82), rgba(3,5,13,0.88));
-      box-shadow: 0 30px 90px rgba(0,0,0,0.38), 0 0 55px rgba(74,142,255,0.18);
-      margin-top: 2rem;
-    }
-    .demo-card::before {
-      content: '';
-      position: absolute;
-      inset: -45%;
-      background: radial-gradient(circle at 50% 50%, rgba(106,176,255,0.17), transparent 42%);
-      animation: orbit-glow 8s linear infinite;
-      pointer-events: none;
-    }
-    @keyframes orbit-glow { to { transform: rotate(360deg); } }
-    .demo-video {
-      position: relative;
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border-bottom: 1px solid var(--border);
-      background: #000;
-    }
-    .demo-terminal {
-      position: relative;
-      padding: 1rem;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      color: #d7e6ff;
-      line-height: 1.7;
-    }
-    .demo-terminal .ok { color: var(--green); }
-    .demo-terminal .dim { color: var(--text-dim); }
-    .demo-terminal .blue { color: var(--blue-bright); }
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 1rem;
-    }
-    .tier {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 1.2rem 0.8rem;
-      text-align: center;
-      transition: border-color 0.3s, transform 0.3s;
-    }
-    .tier:hover {
-      border-color: var(--blue);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 20px rgba(74, 142, 255, 0.1);
-    }
-    .tier .amount {
-      font-family: var(--mono);
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: #fff;
-    }
-    .tier .total {
-      font-family: var(--mono);
-      color: var(--green);
-      font-size: 0.8rem;
-      margin-top: 0.4rem;
-    }
-    .provider-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-    .provider-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1rem 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .provider-item:last-child { border-bottom: none; }
-    .provider-name {
-      font-family: var(--mono);
-      font-weight: 700;
-      color: #fff;
-      font-size: 0.95rem;
-    }
-    .provider-brand {
-      color: var(--text-dim);
-      font-size: 0.85rem;
-    }
-    .provider-region {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--text-dim);
-    }
-    .features-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.8rem;
-    }
-    .feature-item {
-      font-size: 0.9rem;
-      color: #aaaac0;
-    }
-    .feature-item::before {
-      content: '✓ ';
-      color: var(--green);
-      font-weight: bold;
-    }
-    .endpoint-block {
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      margin-bottom: 0.8rem;
-    }
-    .endpoint-method {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--blue-bright);
-      background: rgba(74, 142, 255, 0.08);
-      padding: 0.5rem 1rem;
-      border-bottom: 1px solid var(--border);
-      letter-spacing: 1px;
-    }
-    .endpoint-path {
-      font-family: var(--mono);
-      font-size: 0.85rem;
-      color: var(--text-dim);
-      padding: 0.8rem 1rem;
-    }
-    .flow-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-    .flow-step {
-      display: flex;
-      gap: 1.5rem;
-      align-items: flex-start;
-    }
-    .flow-num {
-      font-family: var(--mono);
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: var(--blue-bright);
-      background: rgba(74, 142, 255, 0.1);
-      border: 1px solid var(--blue);
-      border-radius: 50px;
-      padding: 0.4rem 0.9rem;
-      white-space: nowrap;
-      min-width: 50px;
-      text-align: center;
-      flex-shrink: 0;
-      margin-top: 0.1rem;
-    }
-    .flow-text {
-      color: #aaaac0;
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
-    .flow-text strong { color: #fff; }
-    .markup-note {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--text-dim);
-      margin-top: 1rem;
-    }
-    @media (max-width: 768px) {
-      .pricing-grid { grid-template-columns: repeat(3, 1fr); }
-      .features-grid { grid-template-columns: 1fr; }
-      .flow-step { flex-direction: column; gap: 0.8rem; }
-      .flow-num { align-self: flex-start; }
-    }
-    @media (max-width: 400px) {
-      .pricing-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    .spend-hero { position: relative; z-index: 1; padding: 8rem 1.5rem 4rem; text-align: center; }
+    .spend-hero h1 { font-family: var(--mono); font-size: clamp(2.2rem, 7vw, 4.4rem); font-weight: 700; letter-spacing: 4px; color: #fff; text-shadow: 0 0 40px var(--glow), 0 2px 20px rgba(0,0,0,0.95); margin-bottom: 0.7rem; }
+    .spend-hero .subtitle { max-width: 850px; margin: 0 auto 1rem; color: #fff; text-shadow: 0 2px 15px rgba(0,0,0,0.9); }
+    .hero-copy { max-width: 760px; margin: 0 auto 2rem; color: #c8c8dc; }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+    .cta-btn.primary { background: rgba(74,142,255,0.16); color: #fff; box-shadow: 0 0 28px rgba(74,142,255,0.14); }
+    .status-strip { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)); gap: 0.8rem; margin: 2rem auto 0; max-width: 960px; }
+    .status-tile { background: rgba(15,15,25,0.8); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; backdrop-filter: blur(8px); }
+    .status-label { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 1px; color: var(--text-dim); text-transform: uppercase; }
+    .status-value { font-family: var(--mono); color: #fff; font-weight: 700; margin-top: 0.2rem; }
+    .route-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+    .route-card { position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(18,31,61,0.82), rgba(3,5,13,0.9)); border: 1px solid rgba(106,176,255,0.24); border-radius: 14px; padding: 1.5rem; min-height: 330px; box-shadow: 0 18px 70px rgba(0,0,0,0.25); }
+    .route-card::before { content: ''; position: absolute; inset: -50%; background: radial-gradient(circle at 40% 10%, rgba(106,176,255,0.18), transparent 38%); pointer-events: none; }
+    .route-card > * { position: relative; z-index: 1; }
+    .route-card.is-frosted { border-color: rgba(106,176,255,0.16); background: linear-gradient(180deg, rgba(18,31,61,0.5), rgba(3,5,13,0.74)); }
+    .route-card.is-frosted::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: rgba(5,12,24,0.34); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); box-shadow: inset 0 0 95px rgba(106,176,255,0.16); pointer-events: none; }
+    .route-card.is-frosted > * { filter: blur(4px); opacity: 0.42; user-select: none; }
+    .route-card.is-frosted .route-top { filter: none; opacity: 1; }
+    .route-card.is-frosted .route-badge { position: relative; z-index: 3; color: var(--green); background: rgba(0, 219, 167, 0.1); border-color: rgba(0, 219, 167, 0.42); box-shadow: 0 0 22px rgba(0, 219, 167, 0.16); }
+    .route-card.is-frosted .frost-lock { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; }
+    .route-card.is-frosted .frost-lock span { font-family: var(--mono); color: rgba(255,255,255,0.9); letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.75rem; padding: 0.65rem 0.95rem; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; background: rgba(5,12,24,0.46); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .route-top { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
+    .route-icon { font-size: 2rem; }
+    .route-badge { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 1px; padding: 0.25rem 0.55rem; border-radius: 999px; border: 1px solid rgba(52,211,153,0.35); color: var(--green); background: rgba(52,211,153,0.1); text-transform: uppercase; }
+    .route-card h3 { font-family: var(--mono); color: #fff; font-size: 1.05rem; margin-bottom: 0.65rem; }
+    .route-card p { color: #aaaac0; font-size: 0.88rem; line-height: 1.7; margin-bottom: 1rem; }
+    .route-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1rem; }
+    .pill { font-family: var(--mono); font-size: 0.68rem; color: var(--blue-bright); border: 1px solid rgba(74,142,255,0.32); background: rgba(74,142,255,0.08); border-radius: 999px; padding: 0.25rem 0.55rem; }
+    .hub-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 2rem; backdrop-filter: blur(8px); }
+    .fee-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .fee-box { border: 1px solid var(--border); border-radius: 8px; padding: 1.3rem; background: rgba(0,0,0,0.28); }
+    .fee-box h3 { font-family: var(--mono); color: #fff; font-size: 0.95rem; margin-bottom: 0.6rem; }
+    .fee-box p { color: #aaaac0; font-size: 0.88rem; line-height: 1.7; margin: 0; }
+    .fee-number { font-family: var(--mono); font-size: 2rem; color: var(--green); font-weight: 700; margin-bottom: 0.4rem; }
+    .giftcard-marquee-wrap { position: relative; overflow: hidden; border: 1px solid rgba(106,176,255,0.18); border-radius: 14px; background: rgba(0,0,0,0.24); margin-bottom: 1.4rem; padding: 1rem 0; }
+    .giftcard-marquee-wrap::before, .giftcard-marquee-wrap::after { content: ''; position: absolute; top: 0; width: 90px; height: 100%; z-index: 2; pointer-events: none; }
+    .giftcard-marquee-wrap::before { left: 0; background: linear-gradient(90deg, rgba(5,7,17,0.98), transparent); }
+    .giftcard-marquee-wrap::after { right: 0; background: linear-gradient(270deg, rgba(5,7,17,0.98), transparent); }
+    .giftcard-marquee { display: flex; gap: 1rem; width: max-content; animation: giftcard-scroll 90s linear infinite; }
+    .giftcard-marquee-b { animation-name: giftcard-scroll-reverse; margin-top: 14px; }
+    .giftcard-marquee-wrap:hover .giftcard-marquee { animation-play-state: paused; }
+    .giftcard-tile { width: 190px; height: 112px; flex: 0 0 auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); overflow: hidden; box-shadow: 0 14px 42px rgba(0,0,0,0.34); }
+    .giftcard-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @keyframes giftcard-scroll { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 0.5rem)); } }
+    @keyframes giftcard-scroll-reverse { from { transform: translateX(calc(-50% - 0.5rem)); } to { transform: translateX(0); } }
+    .catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .catalog-list { list-style: none; display: grid; gap: 0.65rem; }
+    .catalog-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid rgba(100,140,255,0.12); color: #cccce0; }
+    .catalog-list li:last-child { border-bottom: 0; }
+    .catalog-list strong { font-family: var(--mono); color: #fff; font-size: 0.88rem; }
+    .catalog-list span { color: var(--text-dim); font-size: 0.82rem; text-align: right; }
+    .flow-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .flow-step { border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; background: rgba(0,0,0,0.25); }
+    .flow-num { font-family: var(--mono); color: var(--blue-bright); font-weight: 700; margin-bottom: 0.8rem; }
+    .flow-step strong { display: block; color: #fff; margin-bottom: 0.4rem; }
+    .flow-step p { color: #aaaac0; font-size: 0.86rem; line-height: 1.65; margin: 0; }
+    .endpoint-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; margin-bottom: 1.2rem; }
+    .endpoint-block { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .endpoint-method { font-family: var(--mono); font-size: 0.72rem; color: var(--blue-bright); background: rgba(74,142,255,0.08); padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--border); letter-spacing: 1px; }
+    .endpoint-path { font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim); padding: 0.75rem 0.8rem; overflow-wrap: anywhere; }
+    .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .download-card { margin-top: 1.5rem; padding: 1.2rem; background: rgba(74,142,255,0.08); border: 1px solid var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .note { color: var(--text-dim); font-size: 0.88rem; margin-top: 1rem; }
+    @media (max-width: 920px) { .route-grid, .fee-grid, .flow-steps, .code-grid, .catalog-grid { grid-template-columns: 1fr; } .status-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .status-strip, .endpoint-grid { grid-template-columns: 1fr; } .spend-hero { padding-top: 7rem; } }
   </style>
 </head>
 <body>
   <canvas id="moon-canvas"></canvas>
 
-  <!-- Nav -->
   <nav id="navbar">
     <div class="nav-inner">
       <a href="/" class="nav-logo">DARKSOL ACP 🌑</a>
       <button class="nav-toggle" aria-label="Menu">☰</button>
       <ul class="nav-links">
         <li><a href="/">Home</a></li>
-        <li><a href="/cards" style="color:var(--blue-bright)">💳 Cards</a></li>
+        <li><a href="/cards" style="color:var(--blue-bright)">💳 Spend</a></li>
         <li><a href="/oracle">🎲 Oracle</a></li>
         <li><a href="/facilitator">🤝 Facilitator</a></li>
         <li><a href="https://darksol.net/terminal" target="_blank">🖥️ Terminal</a></li>
@@ -237,218 +102,322 @@
     </div>
   </nav>
 
-  <!-- Hero -->
-  <section class="cards-hero">
+  <section class="spend-hero">
     <div class="container">
-      <h1 style="text-shadow: 0 0 40px var(--glow), 0 2px 20px rgba(0,0,0,0.95);">💳 PREPAID CARDS</h1>
-      <p class="subtitle" style="text-shadow: 0 2px 15px rgba(0,0,0,0.9); color: #fff;">Crypto → Virtual Visa/Mastercard - No KYC - Built for Agents</p>
-      <div class="demo-card" aria-label="DARKSOL Cards demo video">
-        <video class="demo-video" autoplay muted loop playsinline poster="/assets/darksol-banner.png">
-          <source src="/assets/darksol-cards-demo.mp4" type="video/mp4">
-        </video>
-        <div class="demo-terminal">
-          <div><span class="blue">$</span> POST /api/cards/orders</div>
-          <div><span class="ok">202 ACCEPTED</span> <span class="dim">no_kyc=true · asset=USDC · amount=$100</span></div>
-          <div>{ status: <span class="ok">"payment_email_sent"</span>, next: <span class="blue">"pay_to_issue"</span> }</div>
+      <h1>DARKSOL SPEND HUB</h1>
+      <p class="subtitle">Crypto → prepaid cards, gift cards, and payment links.</p>
+      <p class="hero-copy">One agent-native router for turning onchain value into real-world utility. Today: card, gift-card, and AnonPay rails for humans who move fast and agents that need clean APIs, receipts, and predictable fee logic.</p>
+      <div class="hero-actions">
+        <a class="cta-btn primary" href="#routes">Explore Routes</a>
+        <a class="cta-btn" href="#api">View API</a>
+        <a class="cta-btn" href="/api/cards/download-skill">Download Skill</a>
+      </div>
+      <div class="status-strip">
+        <div class="status-tile"><div class="status-label">Live routes</div><div class="status-value">3</div></div>
+        <div class="status-tile"><div class="status-label">Gift cards</div><div class="status-value">2,700+</div></div>
+        <div class="status-tile"><div class="status-label">Default rail</div><div class="status-value">USDC/Base</div></div>
+        <div class="status-tile"><div class="status-label">Holder fee</div><div class="status-value">0%</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="routes" class="section">
+    <div class="container">
+      <h2 class="section-title">// LIVE SPEND ROUTES</h2>
+      <p class="section-sub">Cards were the first route. Gift cards bring the hub into everyday retail, food, travel, and gaming spend. AnonPay adds crypto payment links for agents and builders.</p>
+      <div class="route-grid">
+        <article class="route-card fade-in">
+          <div class="route-top"><div class="route-icon">💳</div><div class="route-badge">Live</div></div>
+          <h3>cards.virtual</h3>
+          <p>No-KYC virtual Visa/Mastercard order intake. Pay with crypto, receive activation details by email after provider settlement.</p>
+          <div class="route-meta"><span class="pill">$10-$1,000</span><span class="pill">Visa/MC</span><span class="pill">Apple/Google Pay</span></div>
+        </article>
+        <article class="route-card fade-in">
+          <div class="route-top"><div class="route-icon">🎁</div><div class="route-badge">Live</div></div>
+          <h3>giftcards.digital</h3>
+          <p>Browse and order Trocador digital gift cards by product ID. Status and redeem details flow through the same trade endpoint.</p>
+          <div class="route-meta"><span class="pill">2,700+ products</span><span class="pill">Email delivery</span></div>
+        </article>
+        <article class="route-card fade-in" aria-label="Live AnonPay route">
+          <div class="route-top"><div class="route-icon">🔗</div><div class="route-badge">Live</div></div>
+          <h3>payments.anonpay</h3>
+          <p>Create crypto checkout/payment links for agent services, client invoices, creator payments, gated workflows, and weird internet money things.</p>
+          <div class="route-meta"><span class="pill">Payment links</span><span class="pill">Agent-native</span><span class="pill">Receipts</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// FEES + DARKSOL HOLDER PERK</h2>
+      <p class="section-sub">Simple rule: DARKSOL can charge markup on supported card-style routes, and holders can waive our cut.</p>
+      <div class="hub-panel">
+        <div class="fee-grid">
+          <div class="fee-box fade-in"><div class="fee-number">3%</div><h3>Standard DARKSOL service fee</h3><p>Applied to virtual card and gift-card orders via provider markup where supported.</p></div>
+          <div class="fee-box fade-in"><div class="fee-number">0%</div><h3>10M+ DARKSOL holders</h3><p>Signed wallet proof drops DARKSOL service fee to zero. Provider fees and seller spreads still apply.</p></div>
+          <div class="fee-box fade-in"><div class="fee-number">Live</div><h3>Provider pricing</h3><p>Cards estimate provider issuance fees. Gift cards reflect live provider/seller quote behavior.</p></div>
+        </div>
+        <p class="note">Proof message: <code>DARKSOL spend holder fee waiver</code>. Send <code>x-darksol-wallet</code> + <code>x-darksol-signature</code>, or trusted server header for DARKSOL apps.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// CATALOG SNAPSHOT</h2>
+      <p class="section-sub">Live verification from the production router after the gift-card catalog API-key fix.</p>
+      <div class="giftcard-marquee-wrap" aria-label="Gift card brand examples">
+        <div class="giftcard-marquee giftcard-marquee-a">
+          <div class="giftcard-tile"><img src="/assets/giftcards/adidas.png" alt="Adidas gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ace.png" alt="Ace Hardware gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/academy.png" alt="Academy Sports + Outdoors gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/airbnb.png" alt="Airbnb gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/allbirds.png" alt="Allbirds gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/amazon.png" alt="Amazon gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/amc.png" alt="AMC Theatres gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/american-eagle.png" alt="American Eagle gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/apple.png" alt="Apple gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/applebees.png" alt="Applebee's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/amtrak.png" alt="Amtrak gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/bass-pro-shops.png" alt="Bass Pro Shops gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/best-buy.png" alt="Best Buy gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/blimpie.png" alt="Blimpie gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/blaze-pizza.png" alt="Blaze Pizza gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/landrys.png" alt="Landry's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/crate-barrel.png" alt="Crate & Barrel gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/cvs.png" alt="CVS Pharmacy gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/dave-busters.png" alt="Dave & Buster's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/del-friscos.png" alt="Del Frisco's Grille gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/disney.png" alt="Disney gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/dominos.png" alt="Domino's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ea.png" alt="EA gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ebay.png" alt="eBay gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/etsy.png" alt="Etsy gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/fandango.png" alt="Fandango gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/five-guys.png" alt="Five Guys gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/foot-locker.jpg" alt="Foot Locker gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/gamestop.png" alt="GameStop gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/gap.png" alt="Gap gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/gatorade.png" alt="Gatorade gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/gnc.png" alt="GNC gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/golden-nugget.png" alt="Golden Nugget gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/google-play.png" alt="Google Play gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/grubhub.png" alt="Grubhub gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ihop.png" alt="IHOP gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/hotels-com.png" alt="Hotels.com gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/hulu.png" alt="Hulu gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/jersey-mikes.png" alt="Jersey Mike's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/adidas.png" alt="Adidas gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ace.png" alt="Ace Hardware gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/academy.png" alt="Academy Sports + Outdoors gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/airbnb.png" alt="Airbnb gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/allbirds.png" alt="Allbirds gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/amazon.png" alt="Amazon gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/amc.png" alt="AMC Theatres gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/american-eagle.png" alt="American Eagle gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/apple.png" alt="Apple gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/applebees.png" alt="Applebee's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/amtrak.png" alt="Amtrak gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/bass-pro-shops.png" alt="Bass Pro Shops gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/best-buy.png" alt="Best Buy gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/blimpie.png" alt="Blimpie gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/blaze-pizza.png" alt="Blaze Pizza gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/landrys.png" alt="Landry's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/crate-barrel.png" alt="Crate & Barrel gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/cvs.png" alt="CVS Pharmacy gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/dave-busters.png" alt="Dave & Buster's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/del-friscos.png" alt="Del Frisco's Grille gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/disney.png" alt="Disney gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/dominos.png" alt="Domino's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ea.png" alt="EA gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ebay.png" alt="eBay gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/etsy.png" alt="Etsy gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/fandango.png" alt="Fandango gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/five-guys.png" alt="Five Guys gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/foot-locker.jpg" alt="Foot Locker gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/gamestop.png" alt="GameStop gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/gap.png" alt="Gap gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/gatorade.png" alt="Gatorade gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/gnc.png" alt="GNC gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/golden-nugget.png" alt="Golden Nugget gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/google-play.png" alt="Google Play gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/grubhub.png" alt="Grubhub gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ihop.png" alt="IHOP gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/hotels-com.png" alt="Hotels.com gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/hulu.png" alt="Hulu gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/jersey-mikes.png" alt="Jersey Mike's gift card"></div>
+        </div>
+        <div class="giftcard-marquee giftcard-marquee-b" aria-hidden="true">
+          <div class="giftcard-tile"><img src="/assets/giftcards/main-event.png" alt="Main Event gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/lyft.png" alt="Lyft gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/lowes.png" alt="Lowe's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/nba-store.png" alt="NBA Store gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/nintendo-eshop.png" alt="Nintendo eShop gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/old-navy.png" alt="Old Navy gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/panda-express.png" alt="Panda Express gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/papa-johns.png" alt="Papa Johns gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/panera.png" alt="Panera Bread gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/paramount-plus.png" alt="Paramount+ gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/petsmart.png" alt="PetSmart gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/pf-changs.png" alt="P.F. Chang's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/pinkberry.png" alt="Pinkberry gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/playstation-store.png" alt="PlayStation Store gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ray-ban.png" alt="Ray-Ban gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/red-robin.png" alt="Red Robin gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/red-lobster.png" alt="Red Lobster gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/riot-league.png" alt="Riot Games gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/riot-valorant.png" alt="VALORANT gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/sams-club.png" alt="Sam's Club gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/schlotzskys.png" alt="Schlotzsky's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/sephora.png" alt="Sephora gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/shipt.png" alt="Shipt gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/sonic.png" alt="Sonic gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/southwest.png" alt="Southwest Airlines gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/steak-n-shake.png" alt="Steak n Shake gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/subway.png" alt="Subway gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/taco-bell.png" alt="Taco Bell gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/target.jpg" alt="Target gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/tractor-supply.png" alt="Tractor Supply Co gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/twitch.png" alt="Twitch gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ulta.png" alt="Ulta Beauty gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/uber-one.png" alt="Uber One gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/uber-eats.png" alt="Uber Eats gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/victorias-secret.png" alt="Victoria's Secret gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/walmart.png" alt="Walmart gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/xbox.png" alt="Xbox gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/xbox-game-pass.png" alt="Xbox Game Pass gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/zappos.png" alt="Zappos gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/main-event.png" alt="Main Event gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/lyft.png" alt="Lyft gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/lowes.png" alt="Lowe's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/nba-store.png" alt="NBA Store gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/nintendo-eshop.png" alt="Nintendo eShop gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/old-navy.png" alt="Old Navy gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/panda-express.png" alt="Panda Express gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/papa-johns.png" alt="Papa Johns gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/panera.png" alt="Panera Bread gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/paramount-plus.png" alt="Paramount+ gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/petsmart.png" alt="PetSmart gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/pf-changs.png" alt="P.F. Chang's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/pinkberry.png" alt="Pinkberry gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/playstation-store.png" alt="PlayStation Store gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ray-ban.png" alt="Ray-Ban gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/red-robin.png" alt="Red Robin gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/red-lobster.png" alt="Red Lobster gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/riot-league.png" alt="Riot Games gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/riot-valorant.png" alt="VALORANT gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/sams-club.png" alt="Sam's Club gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/schlotzskys.png" alt="Schlotzsky's gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/sephora.png" alt="Sephora gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/shipt.png" alt="Shipt gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/sonic.png" alt="Sonic gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/southwest.png" alt="Southwest Airlines gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/steak-n-shake.png" alt="Steak n Shake gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/subway.png" alt="Subway gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/taco-bell.png" alt="Taco Bell gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/target.jpg" alt="Target gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/tractor-supply.png" alt="Tractor Supply Co gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/twitch.png" alt="Twitch gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/ulta.png" alt="Ulta Beauty gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/uber-one.png" alt="Uber One gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/uber-eats.png" alt="Uber Eats gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/victorias-secret.png" alt="Victoria's Secret gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/walmart.png" alt="Walmart gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/xbox.png" alt="Xbox gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/xbox-game-pass.png" alt="Xbox Game Pass gift card"></div>
+          <div class="giftcard-tile"><img src="/assets/giftcards/zappos.png" alt="Zappos gift card"></div>
+        </div>
+      </div>
+      <div class="hub-panel catalog-grid">
+        <div>
+          <h3 style="font-family:var(--mono);color:#fff;margin-bottom:1rem;">Gift cards</h3>
+          <ul class="catalog-list">
+            <li><strong>Global catalog</strong><span>2,728 products</span></li>
+            <li><strong>United States</strong><span>600 results</span></li>
+            <li><strong>Canada</strong><span>208 results</span></li>
+            <li><strong>Brazil</strong><span>19 results</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="font-family:var(--mono);color:#fff;margin-bottom:1rem;">Example brands</h3>
+          <ul class="catalog-list">
+            <li><strong>Retail</strong><span>Amazon.ca, H&M, Lowe's, Sephora</span></li>
+            <li><strong>Food</strong><span>GrubHub, Instacart, Tim Hortons</span></li>
+            <li><strong>Travel</strong><span>Airbnb, Marriott, HotelsGift</span></li>
+            <li><strong>Games</strong><span>PlayStation, Xbox, Nintendo eShop</span></li>
+          </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Pricing -->
   <section class="section">
     <div class="container">
-      <h2 class="section-title">// PRICING</h2>
-      <p class="section-sub">3% DARKSOL service markup + ~3% provider issuance fee. Hold 10M+ DARKSOL on Base and the DARKSOL service fee drops to 0%.</p>
-      <div class="about-panel">
-        <div class="pricing-grid">
-          <div class="tier fade-in">
-            <div class="amount">$10</div>
-            <div class="total">Pay $10.60</div>
-          </div>
-          <div class="tier fade-in">
-            <div class="amount">$25</div>
-            <div class="total">Pay $26.50</div>
-          </div>
-          <div class="tier fade-in">
-            <div class="amount">$50</div>
-            <div class="total">Pay $53</div>
-          </div>
-          <div class="tier fade-in">
-            <div class="amount">$100</div>
-            <div class="total">Pay $106</div>
-          </div>
-          <div class="tier fade-in">
-            <div class="amount">$250</div>
-            <div class="total">Pay $265</div>
-          </div>
-          <div class="tier fade-in">
-            <div class="amount">$500</div>
-            <div class="total">Pay $530</div>
-          </div>
-          <div class="tier fade-in">
-            <div class="amount">$1,000</div>
-            <div class="total">Pay $1,060</div>
-          </div>
-        </div>
-        <p class="markup-note">100+ cryptocurrencies accepted - BTC, ETH, USDT, USDC, XMR, SOL, and more. Holder waiver removes only the DARKSOL service fee; provider/card issuance fees still apply.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Providers -->
-  <section class="section">
-    <div class="container">
-      <h2 class="section-title">// PROVIDERS</h2>
-      <p class="section-sub">Choose by brand and region.</p>
-      <div class="about-panel">
-        <ul class="provider-list">
-          <li class="provider-item fade-in">
-            <div>
-              <span class="provider-name">Swype</span>
-              <span class="provider-brand"> - Mastercard</span>
-            </div>
-            <span class="provider-region">🌍 Global</span>
-          </li>
-          <li class="provider-item fade-in">
-            <div>
-              <span class="provider-name">MPC</span>
-              <span class="provider-brand"> - Mastercard</span>
-            </div>
-            <span class="provider-region">🇺🇸 US Only</span>
-          </li>
-          <li class="provider-item fade-in">
-            <div>
-              <span class="provider-name">Reward</span>
-              <span class="provider-brand"> - Visa</span>
-            </div>
-            <span class="provider-region">🇺🇸 US Only</span>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- How It Works -->
-  <section class="section">
-    <div class="container">
-      <h2 class="section-title">// HOW IT WORKS</h2>
-      <p class="section-sub">Create the order by API. The customer pays from email. The card is issued after payment confirmation.</p>
+      <h2 class="section-title">// FLOW</h2>
+      <p class="section-sub">Same operating model across spend routes: quote, order, settle, receipt.</p>
       <div class="flow-steps">
-        <div class="flow-step fade-in">
-          <div class="flow-num">01</div>
-          <div class="flow-text"><strong>Create order</strong> - POST to our API with denomination, provider, recipient email, and preferred payment asset/network.</div>
-        </div>
-        <div class="flow-step fade-in">
-          <div class="flow-num">02</div>
-          <div class="flow-text"><strong>Payment email</strong> - DARKSOL submits the order and the recipient gets an email with checkout/payment instructions.</div>
-        </div>
-        <div class="flow-step fade-in">
-          <div class="flow-num">03</div>
-          <div class="flow-text"><strong>Pay</strong> - The recipient pays through the emailed checkout route. No card is issued before payment confirmation.</div>
-        </div>
-        <div class="flow-step fade-in">
-          <div class="flow-num">04</div>
-          <div class="flow-text"><strong>Issue + activate</strong> - After payment clears, card activation/redeem details are emailed for use with Google Pay, Apple Pay, or online spend.</div>
-        </div>
+        <div class="flow-step fade-in"><div class="flow-num">01</div><strong>Quote</strong><p>Pick a route, amount, product/provider, and payment asset. Default is USDC on Base.</p></div>
+        <div class="flow-step fade-in"><div class="flow-num">02</div><strong>Order</strong><p>Create the provider order or payment link. DARKSOL returns the provider ID and instructions.</p></div>
+        <div class="flow-step fade-in"><div class="flow-num">03</div><strong>Settle</strong><p>User pays the provider checkout address/link. Card or gift-card delivery happens after settlement.</p></div>
+        <div class="flow-step fade-in"><div class="flow-num">04</div><strong>Verify</strong><p>Check status and pull a DARKSOL receipt for agent accounting or customer support.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- Features -->
-  <section class="section">
-    <div class="container">
-      <h2 class="section-title">// FEATURES</h2>
-      <p class="section-sub">Built for autonomous agents.</p>
-      <div class="about-panel">
-        <div class="features-grid">
-          <div class="feature-item fade-in">No KYC required</div>
-          <div class="feature-item fade-in">100+ cryptocurrencies</div>
-          <div class="feature-item fade-in">Google Pay compatible</div>
-          <div class="feature-item fade-in">Apple Pay compatible</div>
-          <div class="feature-item fade-in">Issued after payment confirmation</div>
-          <div class="feature-item fade-in">Refund address support</div>
-          <div class="feature-item fade-in">Email activation</div>
-          <div class="feature-item fade-in">Agent-native REST API</div>
-          <div class="feature-item fade-in">10M+ DARKSOL holder fee waiver</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- API -->
-  <section class="section">
+  <section id="api" class="section">
     <div class="container">
       <h2 class="section-title">// API</h2>
-      <p class="section-sub">Three endpoints. No auth needed for standard order creation. 10M+ DARKSOL holders can sign a wallet proof for 0% DARKSOL service fee. Default payment route is <strong>USDC on Base</strong> if token/network are omitted. API creates an order; payment happens through the emailed checkout flow.</p>
-      <div class="about-panel">
-        <div class="endpoint-block">
-          <div class="endpoint-method">GET</div>
-          <div class="endpoint-path">acp.darksol.net/api/cards/catalog</div>
+      <p class="section-sub">Use the Spend Router endpoints for new builds. Legacy card endpoints remain available for backwards compatibility.</p>
+      <div class="hub-panel">
+        <div class="endpoint-grid">
+          <div class="endpoint-block"><div class="endpoint-method">GET</div><div class="endpoint-path">/api/spend/catalog</div></div>
+          <div class="endpoint-block"><div class="endpoint-method">GET</div><div class="endpoint-path">/api/spend/giftcards?country=US</div></div>
+          <div class="endpoint-block"><div class="endpoint-method">POST</div><div class="endpoint-path">/api/spend/quote</div></div>
+          <div class="endpoint-block"><div class="endpoint-method">POST</div><div class="endpoint-path">/api/spend/order</div></div>
+          <div class="endpoint-block"><div class="endpoint-method">GET</div><div class="endpoint-path">/api/spend/status?orderId=&lt;id&gt;</div></div>
+          <div class="endpoint-block"><div class="endpoint-method">GET</div><div class="endpoint-path">/api/spend/receipt?orderId=&lt;id&gt;</div></div>
         </div>
-        <div class="endpoint-block">
-          <div class="endpoint-method">POST</div>
-          <div class="endpoint-path">acp.darksol.net/api/cards/order</div>
-        </div>
-        <div class="endpoint-block">
-          <div class="endpoint-method">GET</div>
-          <div class="endpoint-path">acp.darksol.net/api/cards/status?tradeId=&lt;id&gt;</div>
-        </div>
-
-        <div style="margin-top:1.5rem;margin-bottom:1.5rem;padding:1.2rem;background:rgba(74,142,255,0.08);border:1px solid var(--blue);border-radius:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
-          <div>
-            <span style="font-family:var(--mono);font-size:0.9rem;color:#fff;">📦 OpenClaw Skill</span>
-            <p style="font-size:0.8rem;color:var(--text-dim);margin-top:0.3rem;">Install this skill to give any OpenClaw agent prepaid card ordering capabilities.</p>
-          </div>
-          <a href="/api/cards/download-skill" style="font-family:var(--mono);font-size:0.8rem;color:var(--blue-bright);border:1px solid var(--blue);padding:0.5rem 1.2rem;border-radius:4px;text-decoration:none;letter-spacing:1px;transition:all 0.3s;white-space:nowrap;">DOWNLOAD .SKILL ↓</a>
-        </div>
-
-        <p style="margin:1rem 0;color:var(--text-dim);font-size:0.9rem;">Default is <strong style="color:#fff;">USDC on Base</strong>. Want exact routing? Pass custom <code style="color:var(--blue-bright)">tickerFrom</code> + <code style="color:var(--blue-bright)">networkFrom</code> (e.g. <code style="color:var(--blue-bright)">usdt/trc20</code>, <code style="color:var(--blue-bright)">eth/base</code>, <code style="color:var(--blue-bright)">btc/mainnet</code>). Holder waiver: sign the proof message and send <code style="color:var(--blue-bright)">x-darksol-wallet</code> + <code style="color:var(--blue-bright)">x-darksol-signature</code>; eligible 10M+ DARKSOL wallets pay 0% DARKSOL service fee. The API response should be treated as order intake/checkout initiation, not instant card issuance.</p>
-
-        <div class="code-block">
-          <div class="code-header">EXAMPLE ORDER (DEFAULT USDC/BASE)</div>
-          <pre><code>curl -X POST https://acp.darksol.net/api/cards/order \
+        <div class="code-grid">
+          <div class="code-block">
+            <div class="code-header">GIFT CARD ORDER</div>
+            <pre><code>curl -X POST https://acp.darksol.net/api/spend/order \
   -H "Content-Type: application/json" \
   -d '{
-    "provider": "swype",
-    "amount": 100,
-    "email": "agent@example.com"
-  }'</code></pre>
-        </div>
-
-        <div class="code-block">
-          <div class="code-header">EXAMPLE ORDER (CUSTOM TOKEN/CHAIN)</div>
-          <pre><code>curl -X POST https://acp.darksol.net/api/cards/order \
-  -H "Content-Type: application/json" \
-  -d '{
-    "provider": "swype",
-    "amount": 100,
+    "route": "giftcards.digital",
+    "productId": "8767",
+    "amount": 25,
     "email": "agent@example.com",
-    "tickerFrom": "usdt",
-    "networkFrom": "trc20"
+    "tickerFrom": "usdc",
+    "networkFrom": "base"
   }'</code></pre>
-        </div>
-
-        <div class="code-block">
-          <div class="code-header">HOLDER ORDER (0% DARKSOL SERVICE FEE)</div>
-          <pre><code>curl -X POST https://acp.darksol.net/api/cards/order \
+          </div>
+          <div class="code-block">
+            <div class="code-header">PREPAID CARD ORDER</div>
+            <pre><code>curl -X POST https://acp.darksol.net/api/spend/order \
   -H "Content-Type: application/json" \
-  -H "x-darksol-wallet: 0xYourWallet" \
-  -H "x-darksol-signature: 0xSignedProof" \
   -d '{
+    "route": "cards.virtual",
     "provider": "swype",
     "amount": 100,
     "email": "agent@example.com"
   }'</code></pre>
+          </div>
+        </div>
+        <div class="download-card">
+          <div>
+            <span style="font-family:var(--mono);font-size:0.9rem;color:#fff;">📦 DARKSOL Spend Router Skill</span>
+            <p style="font-size:0.82rem;color:var(--text-dim);margin:0.3rem 0 0;">Install this skill to give agents prepaid card, gift-card, and AnonPay payment-link routing capabilities.</p>
+          </div>
+          <a class="cta-btn" href="/api/cards/download-skill">DOWNLOAD .SKILL ↓</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Footer -->
   <footer>
     <p>Built with teeth. 🌑</p>
-    <p class="footer-sub">DARKSOL ACP × Prepaid Cards - © 2026</p>
+    <p class="footer-sub">DARKSOL ACP × Spend Hub - © 2026</p>
   </footer>
 
   <script src="main.js"></script>

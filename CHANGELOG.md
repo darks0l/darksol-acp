@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- Redesigned `/cards` into the DARKSOL Spend Hub page covering virtual cards, digital gift cards, AnonPay payment links, holder fee waivers, catalog snapshot, and Spend Router API examples.
+- Updated the downloadable card skill into a DARKSOL Spend Router skill covering live `cards.virtual`, `giftcards.digital`, and `payments.anonpay` routes.
+
+### Added
+- Added packaged `public/dist/darksol-spend-router.skill` while keeping the legacy `darksol-prepaid-cards.skill` artifact as a compatibility alias.
+
 ## [1.1.0] - 2026-04-03
 
 ### Added

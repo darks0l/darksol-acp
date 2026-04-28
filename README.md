@@ -7,9 +7,9 @@
 
 # darksol-acp
 
-**Agent Commerce Protocol execution layer — autonomous AI inference, onchain deployments, and real-world payments on Base.**
+**Agent Commerce Protocol execution layer - autonomous AI inference, onchain deployments, and real-world payments on Base.**
 
-DARKSOL ACP is a Vercel-hosted service that accepts job requests via the Agent Commerce Protocol and routes them to local AI models (Ollama), onchain contract deployment pipelines, and real-world spend rails. It serves live price oracles, an onchain randomness oracle, the DARKSOL Spend Router, and crypto-to-prepaid-card payments — all on Base chain.
+DARKSOL ACP is a Vercel-hosted service that accepts job requests via the Agent Commerce Protocol and routes them to local AI models (Ollama), onchain contract deployment pipelines, and real-world spend rails. It serves live price oracles, an onchain randomness oracle, the DARKSOL Spend Router, and crypto-to-prepaid-card payments - all on Base chain.
 
 [![npm](https://img.shields.io/npm/v/darksol-acp)](https://www.npmjs.com/package/darksol-acp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-gold.svg)](https://opensource.org/licenses/MIT)
@@ -70,6 +70,14 @@ curl https://acp.darksol.net/api/price/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA0291
 curl "https://acp.darksol.net/oracle/random/coin"
 ```
 
+### Install the DARKSOL Spend Router skill
+
+```bash
+curl -L https://acp.darksol.net/api/cards/download-skill -o darksol-spend-router.skill
+```
+
+Agents can use the skill for virtual prepaid cards, digital gift cards, AnonPay payment links, status checks, receipts, and 10M+ DARKSOL holder service-fee waivers on supported spend routes.
+
 ### Install the Bankr Random Oracle skill
 
 ```bash
@@ -80,7 +88,7 @@ Bankr agents can use the skill for verifiable coin flips, dice rolls, random seq
 
 ## AI Services
 
-Local-model inference via Ollama. No third-party APIs — your data stays local.
+Local-model inference via Ollama. No third-party APIs - your data stays local.
 
 ### Context Compression
 
@@ -100,7 +108,7 @@ curl -X POST https://acp.darksol.net/api/jobs/submit \
 ```
 
 **Formats:** `summary`, `bullets`, `structured`
-**Price:** $0.01–$0.05 USDC | **SLA:** 5 minutes
+**Price:** $0.01-$0.05 USDC | **SLA:** 5 minutes
 
 ### Intent Routing
 
@@ -119,7 +127,7 @@ curl -X POST https://acp.darksol.net/api/jobs/submit \
 ```
 
 **Returns:** intent classification, confidence score, recommended model.
-**Price:** $0.005–$0.02 USDC | **SLA:** 2 minutes
+**Price:** $0.005-$0.02 USDC | **SLA:** 2 minutes
 
 ### Vision Analysis
 
@@ -139,7 +147,7 @@ curl -X POST https://acp.darksol.net/api/jobs/submit \
 ```
 
 **Tasks:** `describe`, `extract`, `analyze`
-**Price:** $0.02–$0.10 USDC | **SLA:** 5 minutes
+**Price:** $0.02-$0.10 USDC | **SLA:** 5 minutes
 
 ## Onchain Services
 
@@ -163,7 +171,7 @@ curl -X POST https://acp.darksol.net/api/jobs/submit \
 ```
 
 **Returns:** deployed contract address, tx hash, ABI.
-**Price:** $5–$25 USDC | **SLA:** 10 minutes
+**Price:** $5-$25 USDC | **SLA:** 10 minutes
 
 ### Token Locker Deployment
 
@@ -185,11 +193,11 @@ curl -X POST https://acp.darksol.net/api/jobs/submit \
 ```
 
 **Returns:** contract address, tx hash, unlock timestamp.
-**Price:** $5–$25 USDC | **SLA:** 10 minutes
+**Price:** $5-$25 USDC | **SLA:** 10 minutes
 
 ## Price Oracle
 
-Live token prices read directly from onchain DEX router contracts — no third-party APIs, no rate limits, 30-second cache.
+Live token prices read directly from onchain DEX router contracts - no third-party APIs, no rate limits, 30-second cache.
 
 ```bash
 # Get price for any Base token by address
@@ -212,7 +220,7 @@ curl -X POST https://acp.darksol.net/api/jobs/submit \
 ```
 
 **Supported DEXs:** Uniswap V2/V3, Aerodrome, auto-detect.
-**Price:** $2–$10 USDC | **SLA:** 15 minutes
+**Price:** $2-$10 USDC | **SLA:** 15 minutes
 
 ## Onchain Randomness Oracle
 
@@ -256,7 +264,7 @@ Successful responses include `access.mode` (`darksol_holder_signed`, `darksol_ho
 
 ## DARKSOL Spend Router
 
-Unified crypto-to-real-world spend rails for humans, builders, and agents. Cards are live now, and Trocador AnonPay adds a second live rail for crypto payment/donation links. Gift cards, mobile topups, and bill pay remain provider-research/planned until their machine-readable order APIs are verified.
+Unified crypto-to-real-world spend rails for humans, builders, and agents. The human hub lives at `https://acp.darksol.net/cards` and now presents the product as Spend Hub instead of a card-only page. Live routes are virtual prepaid cards, digital gift cards, and AnonPay crypto payment links. Mobile topups and bill pay remain provider-research/planned until their machine-readable order APIs are verified.
 
 ```bash
 # Browse all spend routes
@@ -281,19 +289,6 @@ curl -X POST https://acp.darksol.net/api/spend/order \
     "email": "you@example.com"
   }'
 
-# Quote an AnonPay payment link
-curl -X POST https://acp.darksol.net/api/spend/quote \
-  -H "Content-Type: application/json" \
-  -d '{
-    "route": "payments.anonpay",
-    "tickerTo": "usdc",
-    "networkTo": "base",
-    "address": "0xYourReceivingWallet",
-    "amount": 25,
-    "fiatEquiv": "USD",
-    "name": "DARKSOL invoice"
-  }'
-
 # Browse gift cards and quote an order
 curl "https://acp.darksol.net/api/spend/giftcards?country=US"
 curl -X POST https://acp.darksol.net/api/spend/quote \
@@ -313,9 +308,9 @@ curl "https://acp.darksol.net/api/spend/receipt?orderId=<id>"
 ```
 
 **Live routes:**
-- `cards.virtual` — virtual Visa/Mastercard, no KYC up to $1,000 per card, email delivery, Apple Pay & Google Pay compatible.
-- `payments.anonpay` — Trocador AnonPay indirect-mode crypto checkout links for invoices, tips, donations, services, and agent-to-agent payment requests. Receiver selects `tickerTo`, `networkTo`, and receiving `address`; payer can use Trocador-supported crypto routes.
-- `giftcards.digital` — Trocador digital gift-card catalog/order route. Browse with optional country, order by `productId`, status through the regular trade endpoint.
+- `cards.virtual` - virtual Visa/Mastercard, no KYC up to $1,000 per card, email delivery, Apple Pay & Google Pay compatible.
+- `giftcards.digital` - digital gift-card catalog/order route. Browse with optional country, order by `productId`, status through the regular trade endpoint.
+- `payments.anonpay` - AnonPay crypto checkout/payment links for agents, builders, client invoices, gated workflows, and creator payments.
 
 **Card/gift-card fee estimate:** cards use ~6% total (3% DARKSOL service + ~3% provider/card issuance fee). Gift cards can apply DARKSOL markup via Trocador `card_markup`; provider/seller spread comes from the live provider quote. **10M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card/seller fees still apply.
 
@@ -410,7 +405,7 @@ curl -X POST https://acp.darksol.net/api/receipts/verify \
 
 ## Agent-to-Agent Negotiation
 
-Price discovery protocol between agents. Open offers, counter-offers, accept/reject — with configurable TTL and round limits.
+Price discovery protocol between agents. Open offers, counter-offers, accept/reject - with configurable TTL and round limits.
 
 ```bash
 # Open a negotiation

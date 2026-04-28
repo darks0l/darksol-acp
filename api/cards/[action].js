@@ -169,7 +169,7 @@ function handleDownloadSkill(req, res) {
     timestamp: new Date().toISOString(),
   }));
 
-  res.writeHead(302, { Location: '/dist/darksol-prepaid-cards.skill' });
+  res.writeHead(302, { Location: '/dist/darksol-spend-router.skill' });
   res.end();
 }
 

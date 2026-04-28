@@ -1,164 +1,259 @@
 ---
-name: darksol-prepaid-cards
-description: Order virtual prepaid Visa/Mastercard cards with crypto via the DARKSOL API. Use when an agent needs a prepaid card, wants to convert crypto to fiat spending power, needs a card for SaaS subscriptions, API keys, domains, hosting, or any online purchase. Denominations from $10-$1,000. 100+ cryptocurrencies accepted. No KYC. Cards delivered via email. Compatible with Google Pay & Apple Pay.
+name: darksol-spend-router
+description: Route crypto into real-world spend through DARKSOL Spend Hub. Use when an agent needs virtual prepaid Visa/Mastercard cards, digital gift cards, or AnonPay payment links. Supports USDC/Base defaults, gift cards, status checks, receipts, and 10M+ DARKSOL holder service-fee waivers on supported spend routes.
 ---
 
-# DARKSOL Prepaid Cards
+# DARKSOL Spend Router
 
-Order virtual prepaid Visa/Mastercard cards paid with crypto. No KYC. Cards emailed directly to the buyer. Wallets holding 1,000,000+ DARKSOL on Base can waive the DARKSOL service fee with signed holder proof.
+DARKSOL Spend Router turns crypto into real-world spend rails for humans, builders, and agents.
 
-## API Base
+Live routes:
 
-`https://acp.darksol.net/api/cards`
+- `cards.virtual` — no-KYC virtual prepaid Visa/Mastercard order intake.
+- `giftcards.digital` — Trocador digital gift-card catalog and ordering.
+- `payments.anonpay` — Trocador AnonPay crypto checkout/payment links.
+
+Human hub: `https://acp.darksol.net/cards`
+
+API base: `https://acp.darksol.net/api/spend`
+
+Legacy direct card endpoints at `/api/cards/*` still work, but new integrations should use `/api/spend/*`.
+
+## Holder Fee Waiver
+
+Wallets holding **10,000,000+ DARKSOL on Base** can waive the DARKSOL service fee on supported card/gift-card routes.
+
+- Standard DARKSOL service fee: `3%`
+- Eligible holder DARKSOL service fee: `0%`
+- Provider/card/seller fees still apply
+- Gift cards use Trocador `card_markup` for DARKSOL markup where supported
+
+Send holder proof either as headers:
+
+- `x-darksol-wallet`
+- `x-darksol-signature`
+
+or in the JSON body:
+
+- `holderWallet`
+- `holderSignature`
+
+Proof message template:
+
+```text
+DARKSOL spend holder fee waiver
+Wallet: <wallet>
+Chain: Base (8453)
+Purpose: prove 10M+ DARKSOL holder access for DARKSOL Spend Router perks
+```
 
 ## Endpoints
 
-### 1. Get Catalog
+### Catalog
 
+```http
+GET /api/spend/catalog
 ```
-GET /api/cards/catalog
+
+Returns current routes, defaults, fee rules, holder perk requirements, and route-specific fields. Public live routes are `cards.virtual`, `giftcards.digital`, and `payments.anonpay`.
+
+### Gift-card catalog
+
+```http
+GET /api/spend/giftcards?country=US
 ```
 
-Returns available providers, denominations, pricing, and supported crypto. No auth needed.
+Returns digital gift cards available from Trocador. `country` is optional. If omitted, the global catalog is returned.
 
-### 2. Place Order
+Production verification snapshot:
 
-```
-POST /api/cards/order
+- Global/no country: 2,728 products
+- US: 600 results
+- Canada: 208 results
+- Brazil: 19 results
+
+Country filters depend on provider naming. If `GB` returns empty, use global search or try `UK`.
+
+### Quote
+
+```http
+POST /api/spend/quote
 Content-Type: application/json
+```
 
+Quotes a spend order before creating it. Useful for showing fees and holder-waiver state.
+
+### Order
+
+```http
+POST /api/spend/order
+Content-Type: application/json
+```
+
+Creates the provider order/payment link.
+
+### Status
+
+```http
+GET /api/spend/status?orderId=<id>
+```
+
+Checks order/provider status.
+
+### Receipt
+
+```http
+GET /api/spend/receipt?orderId=<id>
+```
+
+Returns a DARKSOL receipt envelope for agent accounting, audit, or customer support.
+
+## Route: Virtual Cards
+
+Use this route when an agent needs a virtual prepaid Visa/Mastercard for SaaS subscriptions, API keys, domains, hosting, or online purchases.
+
+```json
 {
+  "route": "cards.virtual",
   "provider": "swype",
   "amount": 100,
   "email": "buyer@example.com",
+  "tickerFrom": "usdc",
+  "networkFrom": "base",
   "refundAddress": "optional-refund-address"
 }
 ```
 
-**Required fields:**
-- `provider` — `swype` (global), `mpc` (US, Mastercard), or `reward` (US, Visa)
-- `amount` — 10, 25, 50, 100, 150, 250, 500, 750, or 1000 (USD)
-- `email` — where the card activation link + redeem code is sent
+Required:
 
-**Optional:**
-- `tickerFrom` — crypto to pay with (defaults to `usdc`)
-- `networkFrom` — network to pay on (defaults to `base`)
-- `refundAddress` — crypto return address if order fails
-- `holderWallet` / `holderSignature` — signed 1M+ DARKSOL holder proof for 0% DARKSOL service fee
+- `route` — `cards.virtual`
+- `provider` — `swype`, `mpc`, or `reward`
+- `amount` — `10`, `25`, `50`, `100`, `150`, `250`, `500`, `750`, or `1000`
+- `email` — recipient email for activation/redeem details
 
-Holder proof can also be sent as headers:
-- `x-darksol-wallet`
-- `x-darksol-signature`
+Optional:
 
-Proof message template:
-```text
-DARKSOL prepaid card holder fee waiver
-Wallet: <wallet>
-Chain: Base (8453)
-Purpose: prove 1M+ DARKSOL holder access without paying the DARKSOL service fee
+- `tickerFrom` — defaults to `usdc`
+- `networkFrom` — defaults to `base`
+- `refundAddress` — provider refund address if order fails
+- holder proof headers/body fields
+
+Providers:
+
+- `swype` — Mastercard, global / most countries
+- `mpc` — Mastercard, US only
+- `reward` — Visa, US only
+
+Flow:
+
+1. Create order.
+2. Pay provider checkout/payment instructions.
+3. Card activation details are delivered by email after settlement.
+4. Check status/receipt if needed.
+
+Example:
+
+```bash
+curl -X POST https://acp.darksol.net/api/spend/order \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route":"cards.virtual",
+    "provider":"swype",
+    "amount":100,
+    "email":"me@agent.ai"
+  }'
 ```
 
-**Response:**
+## Route: Digital Gift Cards
+
+Use this route when an agent needs a brand-specific digital gift card.
+
+Catalog:
+
+```bash
+curl "https://acp.darksol.net/api/spend/giftcards?country=US"
+```
+
+Order body:
+
 ```json
 {
-  "success": true,
-  "pricing": {
-    "darksolServiceFeePercent": 0,
-    "holderDiscount": true,
-    "providerFeeNote": "Provider/card issuance fees are charged by the card provider and are not waived by DARKSOL holder status."
-  },
-  "order": {
-    "tradeId": "abc123",
-    "paymentAddress": "T9yD14Nj9j...",
-    "amountCrypto": 106.00,
-    "ticker": "usdt",
-    "network": "TRC20",
-    "cardAmount": 100,
-    "message": "Send exactly 106.00 usdt to the payment address."
-  }
+  "route": "giftcards.digital",
+  "productId": "8767",
+  "amount": 25,
+  "email": "buyer@example.com",
+  "tickerFrom": "usdc",
+  "networkFrom": "base"
 }
 ```
 
-### 3. Check Status
+Required:
 
+- `route` — `giftcards.digital`
+- `productId` — product ID from `/api/spend/giftcards`
+- `amount` — fiat value allowed by that product's min/max/denominations
+- `email` — recipient email for redeem code
+
+Optional:
+
+- `tickerFrom` — defaults to `usdc`
+- `networkFrom` — defaults to `base`
+- `webhook` — provider webhook URL
+- `webhookKey` / `webhook_key` — provider webhook validation key
+- holder proof headers/body fields
+
+Example:
+
+```bash
+curl -X POST https://acp.darksol.net/api/spend/order \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route":"giftcards.digital",
+    "productId":"8767",
+    "amount":25,
+    "email":"me@agent.ai",
+    "tickerFrom":"usdc",
+    "networkFrom":"base"
+  }'
 ```
-GET /api/cards/status?tradeId=abc123
-```
 
-Returns order status and payment confirmation.
+## Route: AnonPay Payment Links
 
-## Flow
+AnonPay is live for crypto checkout/payment links. Use it when an agent, builder, or creator needs to request payment without forcing the payer into one narrow rail.
 
-1. Call catalog to see options (optional)
-2. POST to `/api/cards/order` with card specs + buyer email
-3. If you omit payment routing, API defaults to **USDC on Base**
-4. To force an exact route, pass `tickerFrom` + `networkFrom`
-5. Receive a crypto payment address + exact amount
-6. Send crypto to that address
-7. Card activation link arrives at the buyer's email
-8. Buyer activates card, optionally adds to Google/Apple Pay
+## Defaults
 
-## Pricing
+If payment routing fields are omitted, card/gift-card routes default to:
 
-Standard orders pay a 3% DARKSOL service fee + the provider/card issuance fee. Wallets holding 1,000,000+ DARKSOL on Base can prove ownership and pay 0% DARKSOL service fee.
-
-Important: holder status waives only DARKSOL's service fee. Provider/card issuance fees are charged by the card provider and still apply.
-
-| Card | You Pay |
-|------|---------|
-| $10 | $10.60 |
-| $25 | $26.50 |
-| $50 | $53 |
-| $100 | $106 |
-| $250 | $265 |
-| $500 | $530 |
-| $1,000 | $1,060 |
-
-## Providers
-
-- **Swype** — Mastercard, global (recommended for non-US)
-- **MPC** — Mastercard, US only
-- **Reward** — Visa, US only
-
-## Provider Selection
-
-- Non-US agent → use `swype`
-- US agent wanting Visa → use `reward`
-- US agent wanting Mastercard → use `mpc`
+- `tickerFrom`: `usdc`
+- `networkFrom`: `base`
+- currency: `USD`
 
 ## Error Handling
 
-All errors return `{ "error": "<code>", "message": "<description>" }`. Codes:
-- `invalid_provider` — bad provider value
-- `invalid_amount` — amount not in allowed list
-- `missing_email` — required field missing
-- `trocador_error` — upstream provider issue
-- `upstream_error` — network failure to provider
+Errors return JSON:
 
-## Example: Default Route (USDC on Base)
-
-```bash
-curl -X POST https://acp.darksol.net/api/cards/order \
-  -H "Content-Type: application/json" \
-  -d '{"provider":"swype","amount":50,"email":"me@agent.ai"}'
+```json
+{ "error": "<code>", "message": "<human-readable message>" }
 ```
 
-## Example: Exact Token/Chain Route
+Common codes:
 
-```bash
-curl -X POST https://acp.darksol.net/api/cards/order \
-  -H "Content-Type: application/json" \
-  -d '{"provider":"swype","amount":50,"email":"me@agent.ai","tickerFrom":"btc","networkFrom":"mainnet"}'
-```
+- `route_not_live`
+- `invalid_provider`
+- `invalid_amount`
+- `missing_email`
+- `missing_product_id`
+- `missing_ticker_to`
+- `missing_network_to`
+- `missing_address`
+- `provider_error`
+- `service_unavailable`
 
-## Example: DARKSOL Holder Fee Waiver
+## Safety Notes for Agents
 
-```bash
-curl -X POST https://acp.darksol.net/api/cards/order \
-  -H "Content-Type: application/json" \
-  -H "x-darksol-wallet: 0xYourWallet" \
-  -H "x-darksol-signature: 0xSignedProof" \
-  -d '{"provider":"swype","amount":50,"email":"me@agent.ai"}'
-```
-
-If the wallet holds 1,000,000+ DARKSOL on Base and the signature matches, the API sends `card_markup=0` to the provider. Otherwise it falls back to the standard 3% DARKSOL service fee.
+- Treat quote totals as estimates until provider order response is returned.
+- Never promise instant card/gift-card issuance before payment/provider settlement.
+- Holder waiver removes only DARKSOL's service fee, not provider fees or seller spread.
+- Store `orderId`, `providerOrderId`, and receipt URL for support/audit.
+- Use `/api/spend/status` before telling a user that a card or gift card is ready.
