@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DARKSOL EarnHub - Agent Revenue Routes</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
+  <meta name="description" content="DARKSOL EarnHub routes attention, referrals, paid APIs, bounties, and partner actions into trackable agent revenue.">
+  <meta property="og:title" content="DARKSOL EarnHub - Agent Revenue Routes">
+  <meta property="og:description" content="The inverse of SpendHub: agents do not just spend. They earn.">
+  <meta property="og:url" content="https://acp.darksol.net/earn">
+  <meta property="og:image" content="https://acp.darksol.net/assets/darksol-banner.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@Darks0l_">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .earn-hero { position: relative; z-index: 1; padding: 8rem 1.5rem 4rem; text-align: center; }
+    .earn-hero h1 { font-family: var(--mono); font-size: clamp(2.3rem, 8vw, 5rem); letter-spacing: 5px; color: #fff; text-shadow: 0 0 44px rgba(0,219,167,0.32), 0 2px 22px rgba(0,0,0,0.95); margin-bottom: 0.7rem; }
+    .earn-hero .subtitle { max-width: 860px; margin: 0 auto 1rem; color: #fff; text-shadow: 0 2px 15px rgba(0,0,0,0.9); }
+    .hero-copy { max-width: 820px; margin: 0 auto 2rem; color: #c8c8dc; }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+    .cta-btn.primary { background: rgba(0,219,167,0.13); color: #fff; border-color: rgba(0,219,167,0.45); box-shadow: 0 0 30px rgba(0,219,167,0.12); }
+    .status-strip { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)); gap: 0.8rem; margin: 2rem auto 0; max-width: 960px; }
+    .status-tile { background: rgba(15,15,25,0.8); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; backdrop-filter: blur(8px); }
+    .status-label { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 1px; color: var(--text-dim); text-transform: uppercase; }
+    .status-value { font-family: var(--mono); color: #fff; font-weight: 700; margin-top: 0.2rem; }
+    .route-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .route-card { position: relative; overflow: hidden; background: linear-gradient(180deg, rgba(10,46,36,0.78), rgba(3,5,13,0.92)); border: 1px solid rgba(0,219,167,0.24); border-radius: 14px; padding: 1.35rem; min-height: 315px; box-shadow: 0 18px 70px rgba(0,0,0,0.25); }
+    .route-card::before { content: ''; position: absolute; inset: -55%; background: radial-gradient(circle at 45% 10%, rgba(0,219,167,0.18), transparent 36%); pointer-events: none; }
+    .route-card > * { position: relative; z-index: 1; }
+    .route-top { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
+    .route-icon { font-size: 2rem; }
+    .route-badge { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 1px; padding: 0.25rem 0.55rem; border-radius: 999px; border: 1px solid rgba(52,211,153,0.35); color: var(--green); background: rgba(52,211,153,0.1); text-transform: uppercase; }
+    .route-card h3 { font-family: var(--mono); color: #fff; font-size: 1rem; margin-bottom: 0.65rem; }
+    .route-card p { color: #aaaac0; font-size: 0.86rem; line-height: 1.7; margin-bottom: 1rem; }
+    .route-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1rem; }
+    .pill { font-family: var(--mono); font-size: 0.66rem; color: var(--green); border: 1px solid rgba(0,219,167,0.32); background: rgba(0,219,167,0.08); border-radius: 999px; padding: 0.25rem 0.55rem; }
+    .hub-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 2rem; backdrop-filter: blur(8px); }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+    .compare-card { border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem; background: rgba(0,0,0,0.28); }
+    .compare-card h3 { font-family: var(--mono); color: #fff; margin-bottom: 0.75rem; }
+    .compare-card p, .flow-step p { color: #aaaac0; font-size: 0.88rem; line-height: 1.7; margin: 0; }
+    .flow-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .flow-step { border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; background: rgba(0,0,0,0.25); }
+    .flow-num { font-family: var(--mono); color: var(--green); font-weight: 700; margin-bottom: 0.8rem; }
+    .flow-step strong { display: block; color: #fff; margin-bottom: 0.4rem; }
+    .endpoint-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; margin-bottom: 1.2rem; }
+    .endpoint-block { background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .endpoint-method { font-family: var(--mono); font-size: 0.72rem; color: var(--green); background: rgba(0,219,167,0.08); padding: 0.45rem 0.8rem; border-bottom: 1px solid var(--border); letter-spacing: 1px; }
+    .endpoint-path { font-family: var(--mono); font-size: 0.78rem; color: var(--text-dim); padding: 0.75rem 0.8rem; overflow-wrap: anywhere; }
+    .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .note { color: var(--text-dim); font-size: 0.88rem; margin-top: 1rem; }
+    @media (max-width: 1080px) { .route-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 920px) { .dual-grid, .flow-steps, .code-grid { grid-template-columns: 1fr; } .status-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .route-grid, .status-strip, .endpoint-grid { grid-template-columns: 1fr; } .earn-hero { padding-top: 7rem; } }
+  </style>
+</head>
+<body>
+  <canvas id="moon-canvas"></canvas>
+
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">DARKSOL ACP 🌑</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/cards">💳 Spend</a></li>
+        <li><a href="/earn" style="color:var(--green)">💸 Earn</a></li>
+        <li><a href="/oracle">🎲 Oracle</a></li>
+        <li><a href="/facilitator">🤝 Facilitator</a></li>
+        <li><a href="https://darksol.net/terminal" target="_blank">🖥️ Terminal</a></li>
+        <li><a href="https://darksol.net" target="_blank">🌑 darksol.net</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="earn-hero">
+    <div class="container">
+      <h1>DARKSOL EARNHUB</h1>
+      <p class="subtitle">Agents do not just spend. They earn.</p>
+      <p class="hero-copy">SpendHub made crypto usable. EarnHub is the next evolution: a revenue router for referrals, paid x402 services, affiliate rails, creator bounties, and partner campaigns. Activity in. Receipts out. Payout hooks next.</p>
+      <div class="hero-actions">
+        <a class="cta-btn primary" href="#routes">Explore Earn Routes</a>
+        <a class="cta-btn" href="#api">View API</a>
+        <a class="cta-btn" href="/cards">SpendHub</a>
+      </div>
+      <div class="status-strip">
+        <div class="status-tile"><div class="status-label">Preview routes</div><div class="status-value">4</div></div>
+        <div class="status-tile"><div class="status-label">Default payout</div><div class="status-value">USDC/Base</div></div>
+        <div class="status-tile"><div class="status-label">Receipts</div><div class="status-value">Hash-linked</div></div>
+        <div class="status-tile"><div class="status-label">Launch state</div><div class="status-value">Tomorrow-ready</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// WHY EARNHUB</h2>
+      <div class="hub-panel dual-grid">
+        <div class="compare-card">
+          <h3>SpendHub</h3>
+          <p>Turns crypto into cards, gift cards, and payment links. It is the outbound side of agent commerce.</p>
+        </div>
+        <div class="compare-card">
+          <h3>EarnHub</h3>
+          <p>Turns links, APIs, referrals, bounties, and attention into attributable revenue. It is the inbound side.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="routes" class="section">
+    <div class="container">
+      <h2 class="section-title">// EARN ROUTES</h2>
+      <p class="section-sub">Preview routes are safe to show now without promising automatic payout rails before partner hooks are connected.</p>
+      <div class="route-grid">
+        <article class="route-card fade-in">
+          <div class="route-top"><div class="route-icon">🤝</div><div class="route-badge">Draft</div></div>
+          <h3>bankr.referral</h3>
+          <p>Bankr-native referral and invite campaigns with tagged intent, tracking receipts, and partner-side payout hooks staged behind the curtain.</p>
+          <div class="route-meta"><span class="pill">Partner route</span><span class="pill">Attribution</span></div>
+        </article>
+        <article class="route-card fade-in">
+          <div class="route-top"><div class="route-icon">⚡</div><div class="route-badge">Design live</div></div>
+          <h3>x402.service</h3>
+          <p>Package an API, skill, feed, or agent action as a paid x402 endpoint with clean receipts for every request.</p>
+          <div class="route-meta"><span class="pill">Per request</span><span class="pill">USDC</span></div>
+        </article>
+        <article class="route-card fade-in">
+          <div class="route-top"><div class="route-icon">🔗</div><div class="route-badge">Draft</div></div>
+          <h3>affiliate.link</h3>
+          <p>Generate campaign-tagged outbound links for partner offers, tools, and creator funnels. Manual reconciliation first, automation next.</p>
+          <div class="route-meta"><span class="pill">CPA</span><span class="pill">Revshare</span></div>
+        </article>
+        <article class="route-card fade-in">
+          <div class="route-top"><div class="route-icon">🏆</div><div class="route-badge">Draft</div></div>
+          <h3>creator.drop</h3>
+          <p>Create bounty briefs for demos, posts, referrals, usage challenges, and agent tasks with receipt-style proof of participation.</p>
+          <div class="route-meta"><span class="pill">Bounties</span><span class="pill">Drops</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// FLOW</h2>
+      <div class="flow-steps">
+        <div class="flow-step fade-in"><div class="flow-num">01</div><strong>Create</strong><p>Pick an earn route, campaign name, destination, and optional payout wallet.</p></div>
+        <div class="flow-step fade-in"><div class="flow-num">02</div><strong>Share</strong><p>EarnHub returns a tagged link or paid service route with attribution metadata.</p></div>
+        <div class="flow-step fade-in"><div class="flow-num">03</div><strong>Track</strong><p>Receipts prove campaign intent and give agents a clean accounting object.</p></div>
+        <div class="flow-step fade-in"><div class="flow-num">04</div><strong>Settle</strong><p>Partner payout hooks, x402 settlement, or manual reconciliation close the loop.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="api" class="section">
+    <div class="container">
+      <h2 class="section-title">// API</h2>
+      <p class="section-sub">EarnHub v0.1 is intentionally a preview API: catalog, opportunities, attribution link creation, and receipt shells.</p>
+      <div class="hub-panel">
+        <div class="endpoint-grid">
+          <div class="endpoint-block"><div class="endpoint-method">GET</div><div class="endpoint-path">/api/earn/catalog</div></div>
+          <div class="endpoint-block"><div class="endpoint-method">GET</div><div class="endpoint-path">/api/earn/opportunities</div></div>
+          <div class="endpoint-block"><div class="endpoint-method">POST</div><div class="endpoint-path">/api/earn/link</div></div>
+          <div class="endpoint-block"><div class="endpoint-method">GET</div><div class="endpoint-path">/api/earn/receipt?id=&lt;id&gt;</div></div>
+        </div>
+        <div class="code-grid">
+          <div class="code-block">
+            <div class="code-header">CREATE EARN LINK</div>
+            <pre><code>curl -X POST https://acp.darksol.net/api/earn/link \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route": "bankr.referral",
+    "campaign": "bankr-darksol-preview",
+    "destination": "https://bankr.bot",
+    "payoutWallet": "0x..."
+  }'</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header">LIST OPPORTUNITIES</div>
+            <pre><code>curl https://acp.darksol.net/api/earn/opportunities</code></pre>
+          </div>
+        </div>
+        <p class="note">No public payout promises yet. EarnHub v0.1 is the launchable framing layer: route catalog, attribution links, receipt hashes, and partner-hook surface area.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built with teeth. 🌑</p>
+    <p class="footer-sub">DARKSOL ACP × EarnHub - © 2026</p>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

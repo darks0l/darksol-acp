@@ -9,7 +9,7 @@
 
 **Agent Commerce Protocol execution layer - autonomous AI inference, onchain deployments, and real-world payments on Base.**
 
-DARKSOL ACP is a Vercel-hosted service that accepts job requests via the Agent Commerce Protocol and routes them to local AI models (Ollama), onchain contract deployment pipelines, and real-world spend rails. It serves live price oracles, an onchain randomness oracle, the DARKSOL Spend Router, and crypto-to-prepaid-card payments - all on Base chain.
+DARKSOL ACP is a Vercel-hosted service that accepts job requests via the Agent Commerce Protocol and routes them to local AI models (Ollama), onchain contract deployment pipelines, real-world spend rails, and revenue routing primitives. It serves live price oracles, an onchain randomness oracle, the DARKSOL Spend Router, EarnHub, and crypto-to-prepaid-card payments - all on Base chain.
 
 [![npm](https://img.shields.io/npm/v/darksol-acp)](https://www.npmjs.com/package/darksol-acp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-gold.svg)](https://opensource.org/licenses/MIT)
@@ -77,6 +77,14 @@ curl -L https://acp.darksol.net/api/cards/download-skill -o darksol-spend-router
 ```
 
 Agents can use the skill for virtual prepaid cards, digital gift cards, AnonPay payment links, status checks, receipts, and 10M+ DARKSOL holder service-fee waivers on supported spend routes.
+
+### Preview EarnHub
+
+```bash
+curl https://acp.darksol.net/api/earn/catalog
+```
+
+EarnHub is the next evolution after SpendHub: referrals, paid x402 services, affiliate links, creator bounties, and partner campaigns with attribution links and receipt shells. Payout hooks are staged separately.
 
 ### Install the Bankr Random Oracle skill
 

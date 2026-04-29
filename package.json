@@ -18,6 +18,7 @@
     "api/**",
     "dist/**",
     "public/cards.html",
+    "public/earn.html",
     "public/facilitator.html",
     "public/index.html",
     "public/oracle.html",
