@@ -8,6 +8,13 @@
 
 ### Added
 - Added packaged `public/dist/darksol-spend-router.skill` while keeping the legacy `darksol-prepaid-cards.skill` artifact as a compatibility alias.
+- Added AIM thread/current/unread support: `/api/aim/threads`, `/api/aim/read`, conversation `lastMessage*` metadata, read state, unread counts, and inbox thread summaries.
+- Added first-pass AIM Postgres/Neon durability support with `sql/aim-postgres-schema.sql` covering profiles, contacts, conversations, messages, notifications, read states, payments, and presence.
+- Added serverless-friendly AIM short-lived SSE cursor streaming via `/api/aim/events/stream` for realtime-ready polling reduction.
+
+### Changed
+- AIM storage auto-selection now prefers Postgres/Neon when configured, while preserving existing Upstash, file, and memory behavior.
+- AIM health/docs/skill metadata now advertise realtime readiness and storage backend capabilities.
 
 ## [1.1.0] - 2026-04-03
 

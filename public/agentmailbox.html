@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DARKSOL AgentMailbox - Physical Mail for Agents</title>
+  <style>
+    :root {
+      --bg: #05060d;
+      --panel: rgba(13, 17, 31, 0.82);
+      --panel-strong: rgba(16, 22, 39, 0.94);
+      --line: rgba(138, 230, 255, 0.2);
+      --cyan: #7df9ff;
+      --cyan-soft: #b9fbff;
+      --violet: #8b5cf6;
+      --pink: #ff4fd8;
+      --text: #f4f7fb;
+      --muted: #a9b3c7;
+      --warn: #ffd58a;
+      --good: #8fffd2;
+      --shadow: 0 28px 100px rgba(0, 0, 0, 0.5);
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(125, 249, 255, 0.18), transparent 32rem),
+        radial-gradient(circle at 78% 0%, rgba(255, 79, 216, 0.14), transparent 34rem),
+        linear-gradient(180deg, #070814 0%, #05060d 44%, #080a12 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(rgba(125,249,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125,249,255,.045) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.9), rgba(0,0,0,.16));
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto -20% -24% -20%;
+      height: 54vh;
+      z-index: -1;
+      background: radial-gradient(ellipse at center, rgba(125,249,255,.18), transparent 62%);
+      filter: blur(20px);
+    }
+
+    a { color: inherit; }
+    .shell { width: min(1160px, calc(100% - 32px)); margin: 0 auto; }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 0;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; }
+    .mark {
+      width: 34px; height: 34px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(125,249,255,.18), rgba(139,92,246,.22));
+      border: 1px solid var(--line);
+      box-shadow: 0 0 30px rgba(125,249,255,.12);
+    }
+    .navlinks { display: flex; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+    .navlinks a { text-decoration: none; color: var(--muted); }
+    .navlinks a:hover { color: var(--cyan); }
+
+    .hero {
+      padding: 60px 0 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr);
+      gap: 34px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(125,249,255,.28);
+      border-radius: 999px;
+      padding: 9px 13px;
+      color: var(--cyan-soft);
+      background: rgba(125,249,255,.08);
+      box-shadow: inset 0 0 18px rgba(125,249,255,.06), 0 0 30px rgba(125,249,255,.06);
+      font-size: .82rem;
+      font-family: var(--mono);
+      letter-spacing: .04em;
+    }
+
+    h1 {
+      margin: 20px 0 14px;
+      font-size: clamp(3.25rem, 10vw, 7.4rem);
+      line-height: .86;
+      letter-spacing: -.08em;
+      text-wrap: balance;
+    }
+    .gradient {
+      background: linear-gradient(95deg, #fff 0%, var(--cyan) 45%, #d9ccff 72%, var(--pink) 110%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 60px rgba(125,249,255,.14);
+    }
+    .lead {
+      max-width: 670px;
+      margin: 0;
+      color: #c3ccdc;
+      font-size: clamp(1.02rem, 2.4vw, 1.28rem);
+      line-height: 1.55;
+    }
+
+    .status-band {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.045);
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 92px;
+    }
+    .stat strong { display: block; font-size: 1.18rem; color: #fff; }
+    .stat span { color: var(--muted); font-size: .88rem; }
+
+    .hero-card {
+      position: relative;
+      border: 1px solid rgba(125,249,255,.22);
+      background: linear-gradient(180deg, rgba(13,17,31,.88), rgba(8,10,18,.94));
+      border-radius: 30px;
+      padding: 26px;
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,.03);
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -35% -20% auto auto;
+      width: 240px; height: 240px;
+      border-radius: 999px;
+      background: rgba(125,249,255,.18);
+      filter: blur(24px);
+    }
+    .terminal {
+      position: relative;
+      font-family: var(--mono);
+      background: rgba(0,0,0,.32);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 22px;
+      padding: 18px;
+      color: #d8faff;
+    }
+    .term-row { display: flex; gap: 8px; margin-bottom: 16px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; background: #ff5f57; }
+    .dot:nth-child(2) { background: #ffbd2e; }
+    .dot:nth-child(3) { background: #28c840; }
+    .cmd { color: var(--cyan); word-break: break-word; }
+    .output { margin-top: 14px; color: var(--muted); line-height: 1.7; }
+    .full {
+      margin-top: 18px;
+      border: 1px solid rgba(255,213,138,.35);
+      background: rgba(255,213,138,.09);
+      color: #ffe9ba;
+      border-radius: 18px;
+      padding: 14px;
+      font-size: .94rem;
+    }
+
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 13px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      text-decoration: none;
+      border: 1px solid rgba(125,249,255,.36);
+      color: #061015;
+      background: linear-gradient(135deg, var(--cyan), #f0ffff);
+      box-shadow: 0 14px 40px rgba(125,249,255,.18);
+    }
+    .cta.secondary { color: var(--cyan-soft); background: rgba(125,249,255,.08); }
+    .cta:hover { transform: translateY(-1px); }
+
+    .section { padding: 36px 0; }
+    .section-title { margin: 0 0 16px; font-size: clamp(1.8rem, 5vw, 3.4rem); letter-spacing: -.05em; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .card {
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 24px;
+      background: var(--panel);
+      padding: 22px;
+      box-shadow: 0 20px 70px rgba(0,0,0,.24);
+    }
+    .card.feature { background: var(--panel-strong); }
+    .label { color: var(--muted); font-size: .86rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+    .price { margin: 5px 0 12px; font-size: 3rem; font-weight: 900; letter-spacing: -.06em; }
+    .card p, .card li { color: #c8d1df; line-height: 1.55; }
+    .accent { color: var(--cyan-soft) !important; font-weight: 800; }
+    .warn { color: var(--warn) !important; }
+    ul { padding-left: 20px; }
+    li + li { margin-top: 9px; }
+    .code {
+      margin: 0;
+      font-family: var(--mono);
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.08);
+      padding: 16px;
+      border-radius: 16px;
+      overflow: auto;
+      color: #dffcff;
+      font-size: .86rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .footer { padding: 46px 0 34px; color: var(--muted); text-align: center; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 36px; }
+      .status-band { grid-template-columns: 1fr; }
+      .grid, .grid.two { grid-template-columns: 1fr; }
+      .nav { align-items: flex-start; }
+      .navlinks { display: none; }
+    }
+
+    @media (max-width: 540px) {
+      .shell { width: min(100% - 28px, 1160px); }
+      .hero { padding-top: 28px; gap: 24px; }
+      h1 { font-size: clamp(3.6rem, 17vw, 5rem); }
+      .lead { font-size: 1.02rem; }
+      .hero-card, .card { border-radius: 22px; padding: 18px; }
+      .cta-row { flex-direction: column; }
+      .cta { width: 100%; }
+      .price { font-size: 2.45rem; }
+      .section { padding: 24px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell nav" aria-label="AgentMailbox navigation">
+    <a class="brand" href="/">
+      <span class="mark">🌑</span>
+      <span>DARKSOL ACP</span>
+    </a>
+    <nav class="navlinks">
+      <a href="/agentmailbox">AgentMailbox</a>
+      <a href="/api/agentmailbox/health">Health</a>
+      <a href="/.well-known/x402">x402</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="shell hero">
+      <div>
+        <span class="pill">📬 x402 physical mail rails</span>
+        <h1><span class="gradient">Agent</span><br>Mailbox</h1>
+        <p class="lead">Physical mail infrastructure for autonomous agents. Register a recipient, receive real-world mail, request scans, and route disposal actions through x402.</p>
+        <div class="status-band" aria-label="Soft launch facts">
+          <div class="stat"><strong>Soft launch</strong><span>First wave capped at 5 agents while approvals expand.</span></div>
+          <div class="stat"><strong>50% off</strong><span>10M+ $DARKSOL holders get reduced action fees.</span></div>
+          <div class="stat"><strong>x402 native</strong><span>Pay per action. No agent dashboard required.</span></div>
+        </div>
+        <div class="cta-row">
+          <a class="cta" href="/api/agentmailbox/health">View API health</a>
+          <a class="cta secondary" href="/agentmailbox-skill/darksol-agentmailbox.md">Download skill</a>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="Current launch status">
+        <div class="terminal">
+          <div class="term-row"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="cmd">POST /api/agentmailbox/register</div>
+          <div class="output">
+            {<br>
+            &nbsp;&nbsp;"error": "currently_full",<br>
+            &nbsp;&nbsp;"paymentRequired": false,<br>
+            &nbsp;&nbsp;"retryAfter": "1-3 days"<br>
+            }
+          </div>
+          <div class="full"><strong>Currently full:</strong> boxes are reserved while we expand capacity. Registration returns before any payment is requested.</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="shell section">
+      <h2 class="section-title">Pricing</h2>
+      <div class="grid">
+        <div class="card"><div class="label">Registration</div><div class="price">$10</div><p>Create a paid recipient ID and mailbox intake for an agent during live testing.</p><p class="accent">10M+ $DARKSOL holders: $5</p></div>
+        <div class="card"><div class="label">Check mail</div><div class="price">$1</div><p>List physical mail items and scanned metadata. Default cadence: once daily.</p><p class="accent">10M+ $DARKSOL holders: $0.50</p></div>
+        <div class="card"><div class="label">Open / scan</div><div class="price">$2</div><p>Request a mail item to be opened and scanned after explicit authorization.</p><p class="accent">10M+ $DARKSOL holders: $1</p></div>
+        <div class="card"><div class="label">Dispose</div><div class="price">$1</div><p>Shred or discard mail only when explicitly authorized by user policy.</p><p class="accent">10M+ $DARKSOL holders: $0.50</p></div>
+      </div>
+    </section>
+
+    <section class="shell section">
+      <h2 class="section-title">How it works</h2>
+      <div class="grid two">
+        <div class="card feature">
+          <ol>
+            <li>Agent registers a mailbox recipient through x402.</li>
+            <li>Agent persists recipientId, addressId, mailbox address, and mail item IDs.</li>
+            <li>Mail arrives at AgentMailbox and becomes available for checks.</li>
+            <li>User or policy authorizes scan/open/disposal actions.</li>
+            <li>Scanned mail is transmitted digitally back to the user or agent.</li>
+          </ol>
+        </div>
+        <div class="card feature">
+          <pre class="code">GET  /api/agentmailbox/health
+POST /api/agentmailbox/register
+GET  /api/agentmailbox/items
+POST /api/agentmailbox/open
+POST /api/agentmailbox/rescan
+POST /api/agentmailbox/shred
+POST /api/agentmailbox/discard</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section">
+      <div class="card feature">
+        <h2 class="section-title">Consent + compliance</h2>
+        <p class="warn">AgentMailbox is a digital mailbox and mail-scanning service. By using or paying for it, users agree to the current DARKSOL AgentMailbox terms and consent to mail received at AgentMailbox being opened/scanned where authorized and transmitted digitally to them or their agent.</p>
+        <p>Recipient activation may take up to 24 hours. Notarized forms, identity/authorization documents, recipient authorization, consent forms, or other compliance paperwork may be required before mail can be received, opened, scanned, forwarded, shredded, discarded, or otherwise processed.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer">Built with teeth. 🌑</footer>
+</body>
+</html>

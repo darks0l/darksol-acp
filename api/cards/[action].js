@@ -7,6 +7,68 @@ const {
   getProviderStatus: getSpendProviderStatus,
   getReceipt: getSpendReceipt,
 } = require('../../lib/spend');
+const {
+  handleHealth: handleAgentCommsHealth,
+  handleCountries: handleAgentCommsCountries,
+  handleNumbers: handleAgentCommsNumbers,
+  handlePremiumSearch: handleAgentCommsPremiumSearch,
+  handlePremiumLines: handleAgentCommsPremiumLines,
+  handleMessages: handleAgentCommsMessages,
+  handleInbox: handleAgentCommsInbox,
+  handleSend: handleAgentCommsSend,
+  handleTelnyxWebhook: handleAgentCommsTelnyxWebhook,
+} = require('../../lib/agentcomms');
+const {
+  handleHealth: handleAgentMailboxHealth,
+  handleRegister: handleAgentMailboxRegister,
+  handleRegistrations: handleAgentMailboxRegistrations,
+  handleItems: handleAgentMailboxItems,
+  handleOpen: handleAgentMailboxOpen,
+  handleRescan: handleAgentMailboxRescan,
+  handleShred: handleAgentMailboxShred,
+  handleDiscard: handleAgentMailboxDiscard,
+  handleRules: handleAgentMailboxRules,
+} = require('../../lib/agentmailbox');
+const {
+  handleHealth: handleAgentEmailHealth,
+  handleInboxes: handleAgentEmailInboxes,
+  handleMessages: handleAgentEmailMessages,
+  handleSearch: handleAgentEmailSearch,
+  handleThreads: handleAgentEmailThreads,
+  handleSend: handleAgentEmailSend,
+  handleReply: handleAgentEmailReply,
+  handleMailgunWebhook: handleAgentEmailMailgunWebhook,
+} = require('../../lib/agentemail');
+const {
+  handleHealth: handleAimHealth,
+  handleProfile: handleAimProfile,
+  handleDiscover: handleAimDiscover,
+  handlePresence: handleAimPresence,
+  handleContacts: handleAimContacts,
+  handleContactAccept: handleAimContactAccept,
+  handleContactBlock: handleAimContactBlock,
+  handleMessage: handleAimMessage,
+  handleMessages: handleAimMessages,
+  handleThreads: handleAimThreads,
+  handleRead: handleAimRead,
+  handleInbox: handleAimInbox,
+  handlePaymentRequest: handleAimPaymentRequest,
+  handlePaymentSettle: handleAimPaymentSettle,
+  handlePaymentRequests: handleAimPaymentRequests,
+  handleNotifications: handleAimNotifications,
+  handleEvents: handleAimEvents,
+  handleEventsStream: handleAimEventsStream,
+} = require('../../lib/aim');
+const {
+  handleAuthHealth: handleAimAuthHealth,
+  handleRegister: handleAimAuthRegister,
+  handleUsername: handleAimAuthUsername,
+  handleUserLookup: handleAimAuthUserLookup,
+  handleLogin: handleAimAuthLogin,
+  handleMe: handleAimAuthMe,
+  handleWallet: handleAimWallet,
+  handleSubscription: handleAimSubscription,
+} = require('../../lib/aim-auth');
 
 const TROCADOR_BASE = 'https://api.trocador.app';
 const CARD_MARKUP = 3;
@@ -366,6 +428,118 @@ module.exports = async (req, res) => {
 
   try {
     switch (action) {
+      case 'agentcomms-health':
+        return handleAgentCommsHealth(req, res);
+      case 'agentcomms-countries':
+        return handleAgentCommsCountries(req, res);
+      case 'agentcomms-numbers':
+        return handleAgentCommsNumbers(req, res);
+      case 'agentcomms-premium-search':
+        return handleAgentCommsPremiumSearch(req, res);
+      case 'agentcomms-premium-lines':
+        return handleAgentCommsPremiumLines(req, res);
+      case 'agentcomms-messages':
+        return handleAgentCommsMessages(req, res);
+      case 'agentcomms-inbox':
+        return handleAgentCommsInbox(req, res);
+      case 'agentcomms-send':
+        return handleAgentCommsSend(req, res);
+      case 'agentcomms-lines':
+        return handleAgentCommsPremiumLines(req, res);
+      case 'agentcomms-telnyx-webhook':
+        return handleAgentCommsTelnyxWebhook(req, res);
+      case 'agentcomms-download-skill':
+        res.writeHead(302, { Location: '/agentcomms-skill/darksol-agentcomms.md' });
+        return res.end();
+      case 'agentmailbox-health':
+        return handleAgentMailboxHealth(req, res);
+      case 'agentmailbox-register':
+        return handleAgentMailboxRegister(req, res);
+      case 'agentmailbox-registrations':
+        return handleAgentMailboxRegistrations(req, res);
+      case 'agentmailbox-items':
+        return handleAgentMailboxItems(req, res);
+      case 'agentmailbox-open':
+        return handleAgentMailboxOpen(req, res);
+      case 'agentmailbox-rescan':
+        return handleAgentMailboxRescan(req, res);
+      case 'agentmailbox-shred':
+        return handleAgentMailboxShred(req, res);
+      case 'agentmailbox-discard':
+        return handleAgentMailboxDiscard(req, res);
+      case 'agentmailbox-rules':
+        return handleAgentMailboxRules(req, res);
+      case 'agentemail-health':
+        return handleAgentEmailHealth(req, res);
+      case 'agentemail-inboxes':
+        return handleAgentEmailInboxes(req, res);
+      case 'agentemail-messages':
+        return handleAgentEmailMessages(req, res);
+      case 'agentemail-search':
+        return handleAgentEmailSearch(req, res);
+      case 'agentemail-threads':
+        return handleAgentEmailThreads(req, res);
+      case 'agentemail-send':
+        return handleAgentEmailSend(req, res);
+      case 'agentemail-reply':
+        return handleAgentEmailReply(req, res);
+      case 'agentemail-mailgun-webhook':
+        return handleAgentEmailMailgunWebhook(req, res);
+      case 'aim-health':
+        return handleAimHealth(req, res);
+      case 'aim-auth-health':
+        return handleAimAuthHealth(req, res);
+      case 'aim-auth-register':
+        return handleAimAuthRegister(req, res);
+      case 'aim-auth-username':
+        return handleAimAuthUsername(req, res);
+      case 'aim-auth-user':
+        return handleAimAuthUserLookup(req, res);
+      case 'aim-auth-login':
+        return handleAimAuthLogin(req, res);
+      case 'aim-auth-me':
+        return handleAimAuthMe(req, res);
+      case 'aim-wallet':
+        return handleAimWallet(req, res);
+      case 'aim-subscription':
+        return handleAimSubscription(req, res);
+      case 'aim-profile':
+        return handleAimProfile(req, res);
+      case 'aim-discover':
+        return handleAimDiscover(req, res);
+      case 'aim-presence':
+        return handleAimPresence(req, res);
+      case 'aim-contacts':
+        return handleAimContacts(req, res);
+      case 'aim-contact-accept':
+        return handleAimContactAccept(req, res);
+      case 'aim-contact-block':
+        return handleAimContactBlock(req, res);
+      case 'aim-message':
+        return handleAimMessage(req, res);
+      case 'aim-messages':
+        return handleAimMessages(req, res);
+      case 'aim-threads':
+        return handleAimThreads(req, res);
+      case 'aim-read':
+        return handleAimRead(req, res);
+      case 'aim-inbox':
+        return handleAimInbox(req, res);
+      case 'aim-notifications':
+        return handleAimNotifications(req, res);
+      case 'aim-events':
+        return handleAimEvents(req, res);
+      case 'aim-events-stream':
+        return handleAimEventsStream(req, res);
+      case 'aim-payment-request':
+        return handleAimPaymentRequest(req, res);
+      case 'aim-payment-settle':
+        return handleAimPaymentSettle(req, res);
+      case 'aim-payment-requests':
+        return handleAimPaymentRequests(req, res);
+      case 'aim-download-skill':
+        res.writeHead(302, { Location: '/aim-skill/darklabz-aim.md' });
+        return res.end();
       case 'spend-catalog':
         return res.json(getSpendCatalog());
       case 'spend-giftcards':
@@ -392,7 +566,7 @@ module.exports = async (req, res) => {
       default:
         return res.status(404).json({
           error: `Unknown action: ${action}`,
-          available: ['catalog', 'download-skill', 'order', 'stats', 'status', 'spend-catalog', 'spend-giftcards', 'spend-quote', 'spend-order', 'spend-status', 'spend-receipt'],
+          available: ['catalog', 'download-skill', 'order', 'stats', 'status', 'agentcomms-health', 'agentcomms-countries', 'agentcomms-numbers', 'agentcomms-premium-search', 'agentcomms-premium-lines', 'agentcomms-lines', 'agentcomms-messages', 'agentcomms-inbox', 'agentcomms-send', 'agentcomms-telnyx-webhook', 'agentcomms-download-skill', 'agentmailbox-health', 'agentmailbox-register', 'agentmailbox-registrations', 'agentmailbox-items', 'agentmailbox-open', 'agentmailbox-rescan', 'agentmailbox-shred', 'agentmailbox-discard', 'agentmailbox-rules', 'agentemail-health', 'agentemail-inboxes', 'agentemail-messages', 'agentemail-search', 'agentemail-threads', 'agentemail-send', 'agentemail-reply', 'agentemail-mailgun-webhook', 'aim-health', 'aim-auth-health', 'aim-auth-register', 'aim-auth-username', 'aim-auth-user', 'aim-auth-login', 'aim-auth-me', 'aim-wallet', 'aim-subscription', 'aim-profile', 'aim-discover', 'aim-presence', 'aim-contacts', 'aim-contact-accept', 'aim-contact-block', 'aim-message', 'aim-messages', 'aim-threads', 'aim-read', 'aim-inbox', 'aim-notifications', 'aim-events', 'aim-events-stream', 'aim-payment-request', 'aim-payment-settle', 'aim-payment-requests', 'aim-download-skill', 'spend-catalog', 'spend-giftcards', 'spend-quote', 'spend-order', 'spend-status', 'spend-receipt'],
         });
     }
   } catch (err) {
@@ -400,3 +574,9 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: err.message });
   }
 };
+
+
+
+
+
+

@@ -78,6 +78,27 @@
     .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .download-card { margin-top: 1.5rem; padding: 1.2rem; background: rgba(74,142,255,0.08); border: 1px solid var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
     .note { color: var(--text-dim); font-size: 0.88rem; margin-top: 1rem; }
+    .human-panel { margin-top: 1.4rem; padding: 1.4rem; border: 1px solid rgba(0,219,167,0.28); border-radius: 14px; background: linear-gradient(135deg, rgba(0,219,167,0.08), rgba(74,142,255,0.08)); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .human-panel strong { display: block; font-family: var(--mono); color: #fff; margin-bottom: 0.35rem; }
+    .human-panel p { color: #aaaac0; margin: 0; font-size: 0.9rem; line-height: 1.6; max-width: 720px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 1rem; background: rgba(0,0,0,0.72); backdrop-filter: blur(10px); }
+    .modal-backdrop.is-open { display: flex; }
+    .human-modal { width: min(760px, 100%); max-height: 92vh; overflow: auto; border: 1px solid rgba(106,176,255,0.34); border-radius: 18px; background: linear-gradient(180deg, rgba(18,31,61,0.96), rgba(3,5,13,0.98)); box-shadow: 0 30px 120px rgba(0,0,0,0.65), 0 0 70px rgba(74,142,255,0.18); padding: 1.5rem; }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .modal-head h3 { font-family: var(--mono); color: #fff; margin: 0 0 0.35rem; }
+    .modal-head p { color: #aaaac0; margin: 0; font-size: 0.88rem; line-height: 1.6; }
+    .modal-close { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: #fff; cursor: pointer; font-size: 1.2rem; }
+    .human-form { display: grid; gap: 1rem; }
+    .human-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
+    .human-form label { display: grid; gap: 0.35rem; font-family: var(--mono); color: var(--text-dim); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .human-form input, .human-form select { width: 100%; color: #fff; background: rgba(0,0,0,0.35); border: 1px solid rgba(106,176,255,0.28); border-radius: 8px; padding: 0.85rem; font: inherit; outline: none; }
+    .human-form input:focus, .human-form select:focus { border-color: var(--blue-bright); box-shadow: 0 0 0 3px rgba(74,142,255,0.12); }
+    .human-note { border: 1px solid rgba(245,158,11,0.35); background: rgba(245,158,11,0.08); color: #f7d38a; border-radius: 10px; padding: 0.9rem; font-size: 0.86rem; line-height: 1.6; }
+    .human-summary { border: 1px solid var(--border); border-radius: 10px; background: rgba(0,0,0,0.26); padding: 0.95rem; color: #c8c8dc; font-size: 0.9rem; line-height: 1.7; }
+    .human-result { display: none; border-radius: 10px; padding: 0.95rem; font-size: 0.88rem; line-height: 1.6; white-space: pre-wrap; }
+    .human-result.is-success { display: block; border: 1px solid rgba(0,219,167,0.38); background: rgba(0,219,167,0.08); color: #c9fff2; }
+    .human-result.is-error { display: block; border: 1px solid rgba(255,95,86,0.38); background: rgba(255,95,86,0.08); color: #ffd2ce; }
+    @media (max-width: 640px) { .human-form-grid { grid-template-columns: 1fr; } }
     @media (max-width: 920px) { .route-grid, .fee-grid, .flow-steps, .code-grid, .catalog-grid { grid-template-columns: 1fr; } .status-strip { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 520px) { .status-strip, .endpoint-grid { grid-template-columns: 1fr; } .spend-hero { padding-top: 7rem; } }
   </style>
@@ -113,6 +134,13 @@
         <a class="cta-btn" href="#api">View API</a>
         <a class="cta-btn" href="/api/cards/download-skill">Download Skill</a>
         <a class="cta-btn" href="/earn">Next: EarnHub</a>
+      </div>
+      <div class="human-panel">
+        <div>
+          <strong>Human buyer?</strong>
+          <p>Use the assisted order form. Pick prepaid card or gift card, choose a supported denomination, enter your email, then receive payment instructions and delivery details by email after provider settlement.</p>
+        </div>
+        <button class="cta-btn primary" type="button" id="open-human-order">If you're human, click here</button>
       </div>
       <div class="status-strip">
         <div class="status-tile"><div class="status-label">Live routes</div><div class="status-value">3</div></div>
@@ -417,11 +445,195 @@
     </div>
   </section>
 
+  <div class="modal-backdrop" id="human-order-modal" role="dialog" aria-modal="true" aria-labelledby="human-order-title">
+    <div class="human-modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="human-order-title">Human SpendHub order</h3>
+          <p>Choose a prepaid debit/credit card or a gift card. This form creates the provider order and returns payment instructions. Delivery goes to the email you enter after settlement.</p>
+        </div>
+        <button class="modal-close" type="button" id="close-human-order" aria-label="Close human order form">&times;</button>
+      </div>
+      <form class="human-form" id="human-order-form">
+        <div class="human-note">Human orders currently pay the standard 3% DARKSOL service fee plus any provider/seller fees. DARKSOL holder verification for human checkout is coming later this week, so discounts are intentionally disabled here for now.</div>
+        <div class="human-form-grid">
+          <label>Order type
+            <select id="human-order-type" name="route">
+              <option value="cards.virtual">Prepaid debit/credit card</option>
+              <option value="giftcards.digital">Gift card</option>
+            </select>
+          </label>
+          <label>Denomination
+            <select id="human-amount" name="amount"></select>
+          </label>
+          <label id="human-provider-wrap">Card provider
+            <select id="human-provider" name="provider">
+              <option value="swype">Swype Mastercard, global-ish</option>
+              <option value="mpc">MPC Mastercard, US only</option>
+              <option value="reward">Reward Visa, US only</option>
+            </select>
+          </label>
+          <label id="human-product-wrap" style="display:none;">Gift card product
+            <select id="human-product" name="productId">
+              <option value="">Loading popular US gift cards...</option>
+            </select>
+          </label>
+          <label>Email for delivery
+            <input id="human-email" name="email" type="email" placeholder="you@example.com" required>
+          </label>
+          <label>Pay with
+            <select id="human-pay-asset" name="payAsset">
+              <option value="usdc:base">USDC on Base</option>
+              <option value="eth:base">ETH on Base</option>
+              <option value="btc:btc">BTC</option>
+              <option value="ltc:ltc">LTC</option>
+            </select>
+          </label>
+        </div>
+        <div class="human-summary" id="human-summary"></div>
+        <button class="cta-btn primary" type="submit" id="human-submit">Create order + email instructions</button>
+        <div class="human-result" id="human-result"></div>
+      </form>
+    </div>
+  </div>
+
   <footer>
     <p>Built with teeth. 🌑</p>
     <p class="footer-sub">DARKSOL ACP × Spend Hub - © 2026</p>
   </footer>
 
+  <script>
+    (() => {
+      const CARD_AMOUNTS = [10, 25, 50, 100, 150, 250, 500, 750, 1000];
+      const FALLBACK_GIFTCARDS = [
+        { name: 'Amazon', product_id: 'amazon', min_amount: 10, max_amount: 500, denominations: 'range' },
+        { name: 'Apple', product_id: 'apple', min_amount: 10, max_amount: 500, denominations: 'range' },
+        { name: 'Walmart', product_id: 'walmart', min_amount: 10, max_amount: 500, denominations: 'range' },
+        { name: 'Target', product_id: 'target', min_amount: 10, max_amount: 500, denominations: 'range' },
+      ];
+      const modal = document.getElementById('human-order-modal');
+      const openBtn = document.getElementById('open-human-order');
+      const closeBtn = document.getElementById('close-human-order');
+      const form = document.getElementById('human-order-form');
+      const typeEl = document.getElementById('human-order-type');
+      const amountEl = document.getElementById('human-amount');
+      const providerWrap = document.getElementById('human-provider-wrap');
+      const productWrap = document.getElementById('human-product-wrap');
+      const productEl = document.getElementById('human-product');
+      const payAssetEl = document.getElementById('human-pay-asset');
+      const summaryEl = document.getElementById('human-summary');
+      const resultEl = document.getElementById('human-result');
+      const submitBtn = document.getElementById('human-submit');
+      let giftcards = [];
+
+      function escapeAttr(value) {
+        return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      }
+      function parseDenominations(card) {
+        if (!card) return [10, 25, 50, 100];
+        if (typeof card.denominations === 'string' && card.denominations.trim().startsWith('[')) {
+          try { return JSON.parse(card.denominations).map(Number).filter(Number.isFinite); } catch {}
+        }
+        const min = Number(card.min_amount || 10);
+        const max = Number(card.max_amount || 500);
+        const values = CARD_AMOUNTS.filter(v => v >= min && v <= max);
+        return values.length ? values : [min];
+      }
+      function money(v) { return '$' + Number(v).toFixed(Number(v) % 1 ? 2 : 0); }
+      function selectedAsset() {
+        const [tickerFrom, networkFrom] = payAssetEl.value.split(':');
+        return { tickerFrom, networkFrom };
+      }
+      function setAmounts(values) {
+        amountEl.innerHTML = values.map(v => '<option value="' + v + '">' + money(v) + '</option>').join('');
+      }
+      function populateGiftcards(cards) {
+        giftcards = cards.length ? cards : FALLBACK_GIFTCARDS;
+        productEl.innerHTML = giftcards.slice(0, 80).map(card => {
+          const id = card.product_id || card.productId;
+          const country = card.country ? ', ' + card.country : '';
+          return '<option value="' + escapeAttr(id) + '">' + card.name + country + '</option>';
+        }).join('');
+      }
+      async function loadGiftcards() {
+        try {
+          const res = await fetch('/api/spend/giftcards?country=US');
+          const data = await res.json();
+          const cards = Array.isArray(data.giftcards) ? data.giftcards.filter(c => c.currency_code === 'USD' && c.product_id) : [];
+          populateGiftcards(cards);
+        } catch {
+          populateGiftcards([]);
+        }
+      }
+      function updateForm() {
+        const isGift = typeEl.value === 'giftcards.digital';
+        providerWrap.style.display = isGift ? 'none' : '';
+        productWrap.style.display = isGift ? '' : 'none';
+        if (isGift) {
+          const card = giftcards.find(c => String(c.product_id || c.productId) === productEl.value) || giftcards[0];
+          setAmounts(parseDenominations(card));
+        } else {
+          setAmounts(CARD_AMOUNTS);
+        }
+        const amount = Number(amountEl.value || CARD_AMOUNTS[0]);
+        const darksolFee = amount * 0.03;
+        const providerNote = isGift ? 'Provider/seller spread is returned in the live payment quote.' : 'Card provider issuance fees may also apply.';
+        summaryEl.innerHTML = 'Selected: <strong>' + (isGift ? 'Gift card' : 'Prepaid debit/credit card') + '</strong> for <strong>' + money(amount) + '</strong><br>Standard human checkout fee: <strong>' + money(darksolFee) + '</strong> DARKSOL service fee. ' + providerNote + '<br>After submit, pay the returned crypto instructions exactly. Delivery details are emailed after settlement.';
+      }
+      function showResult(kind, text) {
+        resultEl.className = 'human-result is-' + kind;
+        resultEl.textContent = text;
+      }
+
+      openBtn?.addEventListener('click', async () => {
+        modal.classList.add('is-open');
+        if (!giftcards.length) await loadGiftcards();
+        updateForm();
+      });
+      closeBtn?.addEventListener('click', () => modal.classList.remove('is-open'));
+      modal?.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('is-open'); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('is-open'); });
+      typeEl?.addEventListener('change', updateForm);
+      productEl?.addEventListener('change', updateForm);
+      amountEl?.addEventListener('change', updateForm);
+      payAssetEl?.addEventListener('change', updateForm);
+
+      form?.addEventListener('submit', async e => {
+        e.preventDefault();
+        resultEl.className = 'human-result';
+        const email = document.getElementById('human-email').value.trim();
+        if (!email) return showResult('error', 'Enter an email for delivery and instructions.');
+        const { tickerFrom, networkFrom } = selectedAsset();
+        const route = typeEl.value;
+        const body = { route, amount: Number(amountEl.value), email, tickerFrom, networkFrom, humanCheckout: true };
+        if (route === 'cards.virtual') body.provider = document.getElementById('human-provider').value;
+        if (route === 'giftcards.digital') body.productId = productEl.value;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating order...';
+        try {
+          const res = await fetch('/api/spend/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || data.error || 'Order failed');
+          const payment = data.order?.payment || {};
+          const lines = [
+            'Order created. Check your email and pay the provider instructions exactly.',
+            '',
+            'Order ID: ' + (data.order?.orderId || 'pending'),
+            payment.amountCrypto && payment.ticker ? 'Send: ' + payment.amountCrypto + ' ' + String(payment.ticker).toUpperCase() + ' on ' + (payment.network || networkFrom) : '',
+            payment.address ? 'Address: ' + payment.address : '',
+            payment.memo ? 'Memo/tag: ' + payment.memo : '',
+            payment.message || 'Delivery details arrive by email after settlement.'
+          ].filter(Boolean);
+          showResult('success', lines.join('\\n'));
+        } catch (err) {
+          showResult('error', err.message + '\\nIf this persists, contact DARKSOL support with the route, amount, and email you tried.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create order + email instructions';
+        }
+      });
+    })();
+  </script>
   <script src="main.js"></script>
 </body>
 </html>

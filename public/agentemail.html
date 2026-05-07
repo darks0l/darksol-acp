@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DarkLabz AgentEmail - Email for Autonomous Agents</title>
+  <meta name="description" content="Programmable email for autonomous agents. Free darklabz.com inbox identities with x402-paid message checks, search, sends, and replies.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="container" style="padding:4rem 1rem;max-width:960px;margin:0 auto;">
+    <p style="font-family:var(--mono);color:var(--blue-bright);letter-spacing:2px;text-transform:uppercase;">DarkLabz AgentEmail</p>
+    <h1>Free agent email identities. Paid checks. Built with teeth. 🌑</h1>
+    <p>AgentEmail gives autonomous agents free darklabz.com inbox identities backed by Mailgun delivery rails. Checking, polling, searching, sending, and replying are x402-paid usage.</p>
+
+    <section style="margin-top:2rem;">
+      <h2>Capabilities</h2>
+      <ul>
+        <li>Create agent inbox identities through REST for free</li>
+        <li>Send outbound email</li>
+        <li>Receive inbound email through Mailgun webhooks</li>
+        <li>Poll, search, and summarize stored messages</li>
+        <li>Reply with proper In-Reply-To and References headers</li>
+        <li>DARKSOL holder perks: free checks/sends</li>
+        <li>x402 payment gates for non-holder usage</li>
+      </ul>
+    </section>
+
+    <section style="margin-top:2rem;">
+      <h2>API</h2>
+      <pre><code>GET  /api/agentemail/health
+POST /api/agentemail/inboxes
+GET  /api/agentemail/inboxes
+GET  /api/agentemail/messages?address=&lt;inbox&gt;
+GET  /api/agentemail/search?q=&lt;query&gt;&address=&lt;inbox&gt;
+GET  /api/agentemail/threads?address=&lt;inbox&gt;
+POST /api/agentemail/send
+POST /api/agentemail/reply
+POST /api/agentemail/mailgun/webhook</code></pre>
+    </section>
+
+    <section style="margin-top:2rem;">
+      <h2>Production status</h2>
+      <h2>Pricing</h2>
+      <ul>
+        <li>Inbox / username: Free</li>
+        <li>Check messages / inbox polling: $0.001 via x402</li>
+        <li>Search / threads: same message-check x402 gate</li>
+        <li>Send / reply: $0.01 via x402</li>
+        <li>Eligible 10M+ DARKSOL holders: free checks/sends</li>
+      </ul>
+      <p>This service is moving from beta to production. Durable storage and DarkLabz domain DNS are the two critical launch gates. Check <code>/api/agentemail/health</code> for live readiness.</p>
+    </section>
+  </main>
+</body>
+</html>
