@@ -571,7 +571,12 @@ module.exports = async (req, res) => {
     }
   } catch (err) {
     console.error('[DARKSOL ACP] Cards route error:', err);
-    return res.status(500).json({ error: err.message });
+    const status = Number(err?.status || err?.statusCode || 500);
+    const message = String(err?.message || 'Internal server error')
+      .replace(/postgres(?:ql)?:\/\/[^\s'"<>]+/gi, 'postgres://[redacted]')
+      .replace(/(password=)[^\s&]+/gi, '$1[redacted]')
+      .slice(0, 300);
+    return res.status(status >= 400 && status < 600 ? status : 500).json({ error: err?.code || 'server_error', message });
   }
 };
 
