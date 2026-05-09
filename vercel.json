@@ -43,6 +43,7 @@
     { "source": "/api/aim/payment/settle", "destination": "/api/cards/aim-payment-settle" },
     { "source": "/api/aim/payment/requests", "destination": "/api/cards/aim-payment-requests" },
     { "source": "/api/aim/notifications", "destination": "/api/cards/aim-notifications" },
+    { "source": "/api/aim/push", "destination": "/api/cards/aim-push" },
     { "source": "/api/aim/events", "destination": "/api/cards/aim-events" },
     { "source": "/api/aim/events/stream", "destination": "/api/cards/aim-events-stream" },
     { "source": "/api/aim/threads", "destination": "/api/cards/aim-threads" },
@@ -107,5 +108,4 @@
     }
   ]
 }
-
 

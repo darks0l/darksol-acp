@@ -56,6 +56,7 @@ const {
   handlePaymentSettle: handleAimPaymentSettle,
   handlePaymentRequests: handleAimPaymentRequests,
   handleNotifications: handleAimNotifications,
+  handlePush: handleAimPush,
   handleEvents: handleAimEvents,
   handleEventsStream: handleAimEventsStream,
 } = require('../../lib/aim');
@@ -527,6 +528,8 @@ module.exports = async (req, res) => {
         return handleAimInbox(req, res);
       case 'aim-notifications':
         return handleAimNotifications(req, res);
+      case 'aim-push':
+        return handleAimPush(req, res);
       case 'aim-events':
         return handleAimEvents(req, res);
       case 'aim-events-stream':
@@ -579,7 +582,6 @@ module.exports = async (req, res) => {
     return res.status(status >= 400 && status < 600 ? status : 500).json({ error: err?.code || 'server_error', message });
   }
 };
-
 
 
 
