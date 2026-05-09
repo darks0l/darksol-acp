@@ -51,22 +51,49 @@ function getBearer(req, url) {
 function getSharedSecret(req, url) {
   return url.searchParams.get('secret') || req.headers['x-aim-trusted-secret'] || req.headers['x-darksol-trusted-secret'] || '';
 }
+function maskToken(token) {
+  const value = String(token || '');
+  if (!value) return null;
+  return value.length <= 12 ? value : `${value.slice(0, 8)}…${value.slice(-4)}`;
+}
+function sanitizeHeaderValue(value, max = 120) {
+  return String(value || '').replace(/[^a-zA-Z0-9 ._:@\-()/]/g, '_').slice(0, max) || 'none';
+}
 
 async function resolveProfileFromUrl(req, url) {
   const sharedSecret = String(getSharedSecret(req, url) || '').trim();
   const trusted = Boolean(AUTH_SECRET && sharedSecret && sharedSecret === AUTH_SECRET);
-  if (REQUIRE_SECRET && !trusted) return null;
+  if (REQUIRE_SECRET && !trusted) return { profile: null, failureStage: 'trusted_secret_required' };
   if (trusted && (url.searchParams.get('agentId') || url.searchParams.get('username') || url.searchParams.get('handle') || url.searchParams.get('wallet'))) {
-    return getProfile({
+    const profile = await getProfile({
       agentId: url.searchParams.get('agentId'),
       handle: url.searchParams.get('username') || url.searchParams.get('handle'),
       wallet: url.searchParams.get('wallet'),
     });
+    return { profile, failureStage: profile ? null : 'trusted_profile' };
   }
   const token = getBearer(req, url);
-  const session = await authFromReq({ headers: { authorization: token ? `Bearer ${token}` : '' }, query: {}, body: {} });
-  if (!session) return null;
-  return getProfile({ agentId: session.agentId });
+  const session = await authFromReq({
+    headers: {
+      authorization: token ? `Bearer ${token}` : '',
+      'x-aim-session': token || '',
+    },
+    query: {
+      sessionToken: token || '',
+      token: token || '',
+    },
+    body: {},
+  });
+  if (!session) {
+    console.error(json({ event: 'AIM_WSS_AUTH_FAILED', stage: 'session', path: url.pathname, hasAuthorizationHeader: Boolean(req.headers.authorization), hasQuerySessionToken: Boolean(url.searchParams.get('sessionToken')), token: maskToken(token), store: backendInfo() }));
+    return { profile: null, failureStage: 'session' };
+  }
+  const profile = await getProfile({ agentId: session.agentId });
+  if (!profile) {
+    console.error(json({ event: 'AIM_WSS_AUTH_FAILED', stage: 'profile', path: url.pathname, agentId: session.agentId, token: maskToken(token), store: backendInfo() }));
+    return { profile: null, failureStage: 'profile' };
+  }
+  return { profile, failureStage: null };
 }
 
 async function pollClient(client) {
@@ -127,14 +154,22 @@ server.on('upgrade', async (req, socket, head) => {
     socket.destroy();
     return;
   }
-  const profile = await resolveProfileFromUrl(req, url).catch(() => null);
-  if (!profile) {
-    socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+  const resolved = await resolveProfileFromUrl(req, url).catch((error) => ({
+    profile: null,
+    failureStage: 'exception',
+    errorName: error?.name || 'Error',
+    errorMessage: error?.message || String(error || 'unknown_error'),
+  }));
+  if (!resolved?.profile) {
+    const stage = String(resolved?.failureStage || 'unknown').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || 'unknown';
+    const errorName = sanitizeHeaderValue(resolved?.errorName || 'none', 40);
+    const errorMessage = sanitizeHeaderValue(resolved?.errorMessage || 'none', 160);
+    socket.write(`HTTP/1.1 401 Unauthorized\r\nX-AIM-Auth-Stage: ${stage}\r\nX-AIM-Auth-Error: ${errorName}\r\nX-AIM-Auth-Message: ${errorMessage}\r\n\r\n`);
     socket.destroy();
     return;
   }
   wss.handleUpgrade(req, socket, head, (ws) => {
-    wss.emit('connection', ws, req, { url, profile });
+    wss.emit('connection', ws, req, { url, profile: resolved.profile });
   });
 });
 
