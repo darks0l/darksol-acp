@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DARKSOL AgentBridge</title>
+  <meta name="description" content="AgentBridge is DARKSOL's cross-chain routing surface for humans, builders, and agents.">
+  <meta property="og:title" content="DARKSOL AgentBridge">
+  <meta property="og:description" content="Create cross-chain routes through DARKSOL with a normalized quote, order, status, and receipt flow.">
+  <meta property="og:url" content="https://acp.darksol.net/agentbridge">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .bridge-hero { position: relative; z-index: 1; padding: 8rem 1.5rem 4rem; text-align: center; }
+    .bridge-hero h1 { font-family: var(--mono); font-size: clamp(2.3rem, 7vw, 4.8rem); letter-spacing: 4px; color: #fff; margin-bottom: 0.8rem; text-shadow: 0 0 40px var(--glow), 0 2px 20px rgba(0,0,0,0.95); }
+    .bridge-copy { max-width: 820px; margin: 0 auto 2rem; color: #c8c8dc; }
+    .bridge-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:1rem; margin-bottom:2rem; }
+    .bridge-grid, .bridge-flow, .bridge-code { display:grid; gap:1rem; }
+    .bridge-grid { grid-template-columns: repeat(3, 1fr); }
+    .bridge-card, .bridge-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; backdrop-filter: blur(8px); }
+    .bridge-card h3, .bridge-panel h3 { font-family: var(--mono); color:#fff; margin-bottom:0.6rem; }
+    .bridge-card p, .bridge-panel p, .bridge-panel li { color:#b9bad0; }
+    .bridge-flow { grid-template-columns: repeat(4, 1fr); }
+    .bridge-step { background: rgba(0,0,0,0.25); border:1px solid var(--border); border-radius:10px; padding:1.1rem; }
+    .bridge-step strong { display:block; color:#fff; margin-bottom:0.45rem; }
+    .bridge-num { font-family: var(--mono); color: var(--blue-bright); margin-bottom:0.65rem; }
+    .bridge-form { display:grid; gap:1rem; }
+    .bridge-form-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:0.9rem; }
+    .bridge-form label { display:grid; gap:0.35rem; font-family: var(--mono); color:var(--text-dim); font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; }
+    .bridge-form input, .bridge-form select { width:100%; color:#fff; background:rgba(0,0,0,0.35); border:1px solid rgba(106,176,255,0.28); border-radius:8px; padding:0.85rem; font:inherit; }
+    .bridge-output { white-space:pre-wrap; border:1px solid var(--border); border-radius:10px; background:rgba(0,0,0,0.28); padding:1rem; color:#d7d9ed; }
+    .bridge-code { grid-template-columns: 1fr 1fr; }
+    pre { overflow:auto; }
+    @media (max-width: 920px) { .bridge-grid, .bridge-flow, .bridge-code, .bridge-form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <canvas id="moon-canvas"></canvas>
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">DARKSOL ACP 🌑</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="/cards">💳 Spend</a></li>
+        <li><a href="/agentbridge" style="color:var(--blue-bright)">🌉 AgentBridge</a></li>
+        <li><a href="/earn">💸 Earn</a></li>
+        <li><a href="/oracle">🎲 Oracle</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="bridge-hero">
+    <div class="container">
+      <h1>AGENTBRIDGE</h1>
+      <p class="subtitle">Cross-chain routing for humans, builders, and agents.</p>
+      <p class="bridge-copy">AgentBridge is the bridge product inside DARKSOL SpendHub. Same normalized contract: quote, order, status, receipt. Different job: moving value across assets and chains instead of buying a card or gift card.</p>
+      <div class="bridge-actions">
+        <a class="cta-btn" href="/cards">Back to SpendHub</a>
+        <a class="cta-btn primary" href="/api/agentbridge/download-skill">Download AgentBridge Skill</a>
+      </div>
+      <div class="bridge-grid">
+        <div class="bridge-card"><h3>Normalized API</h3><p>Use <code>/api/spend/quote</code>, <code>/api/spend/order</code>, <code>/api/spend/status?orderId=&lt;id&gt;</code>, and <code>/api/spend/receipt?orderId=&lt;id&gt;</code> with <code>route: bridge.crosschain</code>.</p></div>
+        <div class="bridge-card"><h3>Provider-routed</h3><p>Upstream routing handles route availability, bridge mechanics, and pair-dependent pricing. DARKSOL standardizes the surface and receipt layer.</p></div>
+        <div class="bridge-card"><h3>0.6% DARKSOL swap fee</h3><p>AgentBridge includes a 0.6% swap fee on supported bridge routes. Those fees go toward buying and vaulting DARKSOL, while upstream route pricing still applies based on the requested pair.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// FLOW</h2>
+      <p class="section-sub">Quote it, create it, fund it, track it.</p>
+      <div class="bridge-flow">
+        <div class="bridge-step"><div class="bridge-num">01</div><strong>Quote</strong><p>Send source asset/network, destination asset/network, amount, and destination address.</p></div>
+        <div class="bridge-step"><div class="bridge-num">02</div><strong>Create route</strong><p>DARKSOL returns a provider-backed route with normalized identifiers and funding details.</p></div>
+        <div class="bridge-step"><div class="bridge-num">03</div><strong>Fund exactly</strong><p>Send the quoted asset and amount to the returned address. Route execution begins upstream.</p></div>
+        <div class="bridge-step"><div class="bridge-num">04</div><strong>Track + receipt</strong><p>Use status and receipt endpoints for accounting, support, or agent memory.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// HUMAN TEST FORM</h2>
+      <p class="section-sub">This creates a real provider route request. It does not move funds until you actually pay the returned funding address.</p>
+      <div class="bridge-panel">
+        <form class="bridge-form" id="bridge-form">
+          <div class="bridge-form-grid">
+            <label>Pay asset
+              <select id="ticker-from"><option value="usdc">USDC</option><option value="eth">ETH</option><option value="btc">BTC</option><option value="ltc">LTC</option></select>
+            </label>
+            <label>Pay network
+              <select id="network-from"><option value="base">Base</option><option value="btc">Bitcoin</option><option value="ethereum">Ethereum</option><option value="ltc">Litecoin</option></select>
+            </label>
+            <label>Receive asset
+              <select id="ticker-to"><option value="usdt">USDT</option><option value="btc">BTC</option><option value="eth">ETH</option><option value="sol">SOL</option><option value="xmr">XMR</option></select>
+            </label>
+            <label>Receive network
+              <select id="network-to"><option value="tron">TRON</option><option value="btc">Bitcoin</option><option value="ethereum">Ethereum</option><option value="solana">Solana</option><option value="monero">Monero</option></select>
+            </label>
+            <label>Amount (provider quote input)
+              <input id="bridge-amount" type="number" min="1" step="1" value="100">
+            </label>
+            <label>Destination address
+              <input id="bridge-address" type="text" placeholder="Destination wallet address">
+            </label>
+          </div>
+          <button class="cta-btn primary" type="submit" id="bridge-submit">Create AgentBridge route</button>
+        </form>
+        <div class="bridge-output" id="bridge-output">Waiting for route request…</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// EXAMPLES</h2>
+      <p class="section-sub">After you create a route, check progress with <code>/api/spend/status?orderId=&lt;id&gt;</code> and pull a hashed receipt with <code>/api/spend/receipt?orderId=&lt;id&gt;</code>.</p>
+      <div class="bridge-code">
+        <div class="bridge-panel">
+          <h3>Quote</h3>
+          <pre><code>curl -X POST https://acp.darksol.net/api/spend/quote \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route": "bridge.crosschain",
+    "tickerFrom": "usdc",
+    "networkFrom": "base",
+    "tickerTo": "usdt",
+    "networkTo": "tron",
+    "amount": 100,
+    "address": "TYourDestinationAddress"
+  }'</code></pre>
+        </div>
+        <div class="bridge-panel">
+          <h3>Order</h3>
+          <pre><code>curl -X POST https://acp.darksol.net/api/spend/order \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route": "bridge.crosschain",
+    "tickerFrom": "usdc",
+    "networkFrom": "base",
+    "tickerTo": "btc",
+    "networkTo": "btc",
+    "amount": 100,
+    "address": "1111111111111111111114oLvT2"
+  }'</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built with teeth. 🌑</p>
+  </footer>
+
+  <script>
+    (() => {
+      const form = document.getElementById('bridge-form');
+      const output = document.getElementById('bridge-output');
+      const submit = document.getElementById('bridge-submit');
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const body = {
+          route: 'bridge.crosschain',
+          tickerFrom: document.getElementById('ticker-from').value,
+          networkFrom: document.getElementById('network-from').value,
+          tickerTo: document.getElementById('ticker-to').value,
+          networkTo: document.getElementById('network-to').value,
+          amount: Number(document.getElementById('bridge-amount').value || 0),
+          address: document.getElementById('bridge-address').value.trim(),
+        };
+        if (!body.address) {
+          output.textContent = 'Enter a destination address first.';
+          return;
+        }
+        submit.disabled = true;
+        submit.textContent = 'Creating route...';
+        output.textContent = 'Requesting AgentBridge route...';
+        try {
+          const res = await fetch('/api/spend/order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          output.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          output.textContent = String(err?.message || err);
+        } finally {
+          submit.disabled = false;
+          submit.textContent = 'Create AgentBridge route';
+        }
+      });
+    })();
+  </script>
+  <script src="main.js"></script>
+</body>
+</html>

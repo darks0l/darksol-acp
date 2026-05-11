@@ -198,7 +198,7 @@ function handleCatalog(req, res) {
       ],
     },
     providers: [
-      { id: 'swype', name: 'Swype', brand: 'Mastercard', currency: 'USD', region: 'Global (most countries)' },
+      { id: 'swype', name: 'Swype', brand: 'Mastercard', currency: 'USD', region: 'Global (most countries)', mobileWalletSupport: false, notes: ['No mobile wallet support'] },
       { id: 'mpc', name: 'MPC', brand: 'Mastercard', currency: 'USD', region: 'US only' },
       { id: 'reward', name: 'Reward', brand: 'Visa', currency: 'USD', region: 'US only' },
     ],
@@ -206,7 +206,8 @@ function handleCatalog(req, res) {
     features: [
       'No KYC required',
       'Virtual card — instant email delivery',
-      'Google Pay & Apple Pay compatible',
+      'Google Pay & Apple Pay compatible on supported providers only',
+      'Swype/Obsidian does not support mobile wallets',
       'Refund address support',
       '0% DARKSOL service fee for 10M+ DARKSOL holders',
     ],
@@ -233,6 +234,19 @@ function handleDownloadSkill(req, res) {
   }));
 
   res.writeHead(302, { Location: '/dist/darksol-spend-router.skill' });
+  res.end();
+}
+
+function handleAgentBridgeDownloadSkill(req, res) {
+  console.log(JSON.stringify({
+    event: 'AGENTBRIDGE_SKILL_DOWNLOAD',
+    userAgent: req.headers['user-agent'] || 'unknown',
+    referer: req.headers.referer || 'direct',
+    ip: req.headers['x-forwarded-for'] || 'unknown',
+    timestamp: new Date().toISOString(),
+  }));
+
+  res.writeHead(302, { Location: '/dist/darksol-agentbridge.skill' });
   res.end();
 }
 
@@ -556,6 +570,8 @@ module.exports = async (req, res) => {
         return sendSpend(res, await getSpendProviderStatus(req.query.orderId || req.query.tradeId));
       case 'spend-receipt':
         return sendSpend(res, await getSpendReceipt(req.query.orderId || req.query.tradeId));
+      case 'agentbridge-download-skill':
+        return handleAgentBridgeDownloadSkill(req, res);
       case 'catalog':
         return handleCatalog(req, res);
       case 'download-skill':
@@ -569,7 +585,7 @@ module.exports = async (req, res) => {
       default:
         return res.status(404).json({
           error: `Unknown action: ${action}`,
-          available: ['catalog', 'download-skill', 'order', 'stats', 'status', 'agentcomms-health', 'agentcomms-countries', 'agentcomms-numbers', 'agentcomms-premium-search', 'agentcomms-premium-lines', 'agentcomms-lines', 'agentcomms-messages', 'agentcomms-inbox', 'agentcomms-send', 'agentcomms-telnyx-webhook', 'agentcomms-download-skill', 'agentmailbox-health', 'agentmailbox-register', 'agentmailbox-registrations', 'agentmailbox-items', 'agentmailbox-open', 'agentmailbox-rescan', 'agentmailbox-shred', 'agentmailbox-discard', 'agentmailbox-rules', 'agentemail-health', 'agentemail-inboxes', 'agentemail-messages', 'agentemail-search', 'agentemail-threads', 'agentemail-send', 'agentemail-reply', 'agentemail-mailgun-webhook', 'aim-health', 'aim-auth-health', 'aim-auth-register', 'aim-auth-username', 'aim-auth-user', 'aim-auth-login', 'aim-auth-me', 'aim-wallet', 'aim-subscription', 'aim-profile', 'aim-discover', 'aim-presence', 'aim-contacts', 'aim-contact-accept', 'aim-contact-block', 'aim-message', 'aim-messages', 'aim-threads', 'aim-read', 'aim-inbox', 'aim-notifications', 'aim-events', 'aim-events-stream', 'aim-payment-request', 'aim-payment-settle', 'aim-payment-requests', 'aim-download-skill', 'spend-catalog', 'spend-giftcards', 'spend-quote', 'spend-order', 'spend-status', 'spend-receipt'],
+          available: ['catalog', 'download-skill', 'order', 'stats', 'status', 'agentcomms-health', 'agentcomms-countries', 'agentcomms-numbers', 'agentcomms-premium-search', 'agentcomms-premium-lines', 'agentcomms-lines', 'agentcomms-messages', 'agentcomms-inbox', 'agentcomms-send', 'agentcomms-telnyx-webhook', 'agentcomms-download-skill', 'agentmailbox-health', 'agentmailbox-register', 'agentmailbox-registrations', 'agentmailbox-items', 'agentmailbox-open', 'agentmailbox-rescan', 'agentmailbox-shred', 'agentmailbox-discard', 'agentmailbox-rules', 'agentemail-health', 'agentemail-inboxes', 'agentemail-messages', 'agentemail-search', 'agentemail-threads', 'agentemail-send', 'agentemail-reply', 'agentemail-mailgun-webhook', 'aim-health', 'aim-auth-health', 'aim-auth-register', 'aim-auth-username', 'aim-auth-user', 'aim-auth-login', 'aim-auth-me', 'aim-wallet', 'aim-subscription', 'aim-profile', 'aim-discover', 'aim-presence', 'aim-contacts', 'aim-contact-accept', 'aim-contact-block', 'aim-message', 'aim-messages', 'aim-threads', 'aim-read', 'aim-inbox', 'aim-notifications', 'aim-events', 'aim-events-stream', 'aim-payment-request', 'aim-payment-settle', 'aim-payment-requests', 'aim-download-skill', 'spend-catalog', 'spend-giftcards', 'spend-quote', 'spend-order', 'spend-status', 'spend-receipt', 'agentbridge-download-skill'],
         });
     }
   } catch (err) {
@@ -582,7 +598,6 @@ module.exports = async (req, res) => {
     return res.status(status >= 400 && status < 600 ? status : 500).json({ error: err?.code || 'server_error', message });
   }
 };
-
 
 
 

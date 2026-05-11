@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DARKSOL Spend Hub - Cards & Gift Cards</title>
+  <title>DARKSOL Spend Hub - Cards, Gift Cards & AgentBridge</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌑</text></svg>">
-  <meta name="description" content="DARKSOL Spend Hub routes crypto into real-world spend: prepaid Visa/Mastercard and digital gift cards. 10M+ DARKSOL holders waive DARKSOL service fees on supported routes.">
-  <meta property="og:title" content="DARKSOL Spend Hub - Crypto to Cards & Gift Cards">
-  <meta property="og:description" content="Prepaid cards and digital gift cards for humans, builders, and agents.">
+  <meta name="description" content="DARKSOL Spend Hub routes crypto into real-world spend and cross-chain movement: prepaid Visa/Mastercard, digital gift cards, AnonPay links, and AgentBridge cross-chain routing.">
+  <meta property="og:title" content="DARKSOL Spend Hub - Crypto to Cards, Gift Cards & AgentBridge">
+  <meta property="og:description" content="Prepaid cards, digital gift cards, payment links, and AgentBridge cross-chain routing for humans, builders, and agents.">
   <meta property="og:url" content="https://acp.darksol.net/cards">
   <meta property="og:image" content="https://acp.darksol.net/assets/darksol-banner.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -127,25 +127,26 @@
   <section class="spend-hero">
     <div class="container">
       <h1>DARKSOL SPEND HUB</h1>
-      <p class="subtitle">Crypto → prepaid cards, gift cards, and payment links.</p>
-      <p class="hero-copy">One agent-native router for turning onchain value into real-world utility. Today: card, gift-card, and AnonPay rails for humans who move fast and agents that need clean APIs, receipts, and predictable fee logic.</p>
+      <p class="subtitle">Crypto → prepaid cards, gift cards, payment links, and AgentBridge routes.</p>
+      <p class="hero-copy">One agent-native router for turning onchain value into real-world utility. Today: card, gift-card, AnonPay, and AgentBridge rails for humans who move fast and agents that need clean APIs, receipts, and predictable route logic.</p>
       <div class="hero-actions">
         <a class="cta-btn primary" href="#routes">Explore Routes</a>
+        <a class="cta-btn" href="/agentbridge">AgentBridge</a>
         <a class="cta-btn" href="#api">View API</a>
         <a class="cta-btn" href="/api/cards/download-skill">Download Skill</a>
         <a class="cta-btn" href="/earn">Next: EarnHub</a>
       </div>
       <div class="human-panel">
         <div>
-          <strong>Human buyer?</strong>
-          <p>Use the assisted order form. Pick prepaid card or gift card, choose a supported denomination, enter your email, then receive payment instructions and delivery details by email after provider settlement.</p>
+          <strong>Human buyer or bridge user?</strong>
+          <p>Use the assisted order form. Buy a prepaid card, grab a gift card, or create a human-friendly AgentBridge route with payment instructions and route details in one place. If a card provider rejects your payment asset/network combo, the form will tell you instead of pretending the route is guaranteed.</p>
         </div>
         <button class="cta-btn primary" type="button" id="open-human-order">If you're human, click here</button>
       </div>
       <div class="status-strip">
-        <div class="status-tile"><div class="status-label">Live routes</div><div class="status-value">3</div></div>
+        <div class="status-tile"><div class="status-label">Active routes</div><div class="status-value">4</div></div>
         <div class="status-tile"><div class="status-label">Gift cards</div><div class="status-value">2,700+</div></div>
-        <div class="status-tile"><div class="status-label">Default rail</div><div class="status-value">USDC/Base</div></div>
+        <div class="status-tile"><div class="status-label">Suggested rail</div><div class="status-value">USDC/Base*</div></div>
         <div class="status-tile"><div class="status-label">Holder fee</div><div class="status-value">0%</div></div>
       </div>
     </div>
@@ -154,7 +155,7 @@
   <section id="routes" class="section">
     <div class="container">
       <h2 class="section-title">// LIVE SPEND ROUTES</h2>
-      <p class="section-sub">Cards were the first route. Gift cards bring the hub into everyday retail, food, travel, and gaming spend. AnonPay adds crypto payment links for agents and builders.</p>
+      <p class="section-sub">Cards were the first route. Gift cards bring the hub into everyday retail, food, travel, and gaming spend. AnonPay adds payment links. AgentBridge adds cross-network routing with the same DARKSOL API surface.</p>
       <div class="route-grid">
         <article class="route-card fade-in">
           <div class="route-top"><div class="route-icon">💳</div><div class="route-badge">Live</div></div>
@@ -165,7 +166,7 @@
         <article class="route-card fade-in">
           <div class="route-top"><div class="route-icon">🎁</div><div class="route-badge">Live</div></div>
           <h3>giftcards.digital</h3>
-          <p>Browse and order Trocador digital gift cards by product ID. Status and redeem details flow through the same trade endpoint.</p>
+          <p>Browse and order digital gift cards by product ID. Status and redeem details flow through the same trade endpoint.</p>
           <div class="route-meta"><span class="pill">2,700+ products</span><span class="pill">Email delivery</span></div>
         </article>
         <article class="route-card fade-in" aria-label="Live AnonPay route">
@@ -173,6 +174,12 @@
           <h3>payments.anonpay</h3>
           <p>Create crypto checkout/payment links for agent services, client invoices, creator payments, gated workflows, and weird internet money things.</p>
           <div class="route-meta"><span class="pill">Payment links</span><span class="pill">Agent-native</span><span class="pill">Receipts</span></div>
+        </article>
+        <article class="route-card fade-in" aria-label="Live AgentBridge route">
+          <div class="route-top"><div class="route-icon">🌉</div><div class="route-badge">Live</div></div>
+          <h3>bridge.crosschain / AgentBridge</h3>
+          <p>AgentBridge creates a provider-backed cross-chain route between source and destination assets/networks with the same quote/order/status flow as the rest of SpendHub.</p>
+          <div class="route-meta"><span class="pill">Cross-chain</span><span class="pill">Provider-routed</span><span class="pill">AgentBridge</span></div>
         </article>
       </div>
     </div>
@@ -382,14 +389,31 @@
     </div>
   </section>
 
+  <section id="agentbridge" class="section">
+    <div class="container">
+      <h2 class="section-title">// AGENTBRIDGE</h2>
+      <p class="section-sub">AgentBridge is the bridge product inside SpendHub: same DARKSOL API contract, but for moving value between chains/assets instead of buying a spend instrument.</p>
+      <div class="hub-panel">
+        <div class="flow-steps">
+          <div class="flow-step fade-in"><div class="flow-num">01</div><strong>Quote</strong><p>Send <code>tickerFrom</code>, <code>networkFrom</code>, <code>tickerTo</code>, <code>networkTo</code>, <code>amount</code>, and destination <code>address</code> to <code>/api/spend/quote</code>.</p></div>
+          <div class="flow-step fade-in"><div class="flow-num">02</div><strong>Create route</strong><p>POST the same payload to <code>/api/spend/order</code>. DARKSOL returns a normalized <code>orderId</code>, provider ID, and funding instructions if the provider accepted the pair.</p></div>
+          <div class="flow-step fade-in"><div class="flow-num">03</div><strong>Fund + bridge</strong><p>Send the exact quoted asset/amount to the returned provider address. The upstream route handles the bridge/swap path.</p></div>
+          <div class="flow-step fade-in"><div class="flow-num">04</div><strong>Track + receipt</strong><p>Use <code>/api/spend/status</code> and <code>/api/spend/receipt</code> for accounting, support, or agent memory.</p></div>
+        </div>
+        <p class="note">Current position: AgentBridge is live as a routed provider bridge surface. DARKSOL is normalizing the API and receipt layer; final route availability, timing, and fees are still pair-dependent upstream.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="section">
     <div class="container">
       <h2 class="section-title">// FLOW</h2>
-      <p class="section-sub">Same operating model across spend routes: quote, order, settle, receipt. Then EarnHub closes the loop with revenue routes.</p>
+      <p class="section-sub">Same operating model across spend routes: quote, order, settle, receipt. AgentBridge uses the same contract, just with source/destination assets and networks. Then EarnHub closes the loop with revenue routes.</p>
+      <p class="note">* USDC on Base is the default suggested rail, not a guaranteed provider-accepted combo for every card provider/card type.</p>
       <div class="flow-steps">
         <div class="flow-step fade-in"><div class="flow-num">01</div><strong>Quote</strong><p>Pick a route, amount, product/provider, and payment asset. Default is USDC on Base.</p></div>
         <div class="flow-step fade-in"><div class="flow-num">02</div><strong>Order</strong><p>Create the provider order or payment link. DARKSOL returns the provider ID and instructions.</p></div>
-        <div class="flow-step fade-in"><div class="flow-num">03</div><strong>Settle</strong><p>User pays the provider checkout address/link. Card or gift-card delivery happens after settlement.</p></div>
+        <div class="flow-step fade-in"><div class="flow-num">03</div><strong>Settle</strong><p>User pays the provider checkout address/link. Card/gift-card delivery or bridge execution happens after settlement.</p></div>
         <div class="flow-step fade-in"><div class="flow-num">04</div><strong>Verify</strong><p>Check status and pull a DARKSOL receipt for agent accounting or customer support.</p></div>
       </div>
     </div>
@@ -423,23 +447,29 @@
   }'</code></pre>
           </div>
           <div class="code-block">
-            <div class="code-header">PREPAID CARD ORDER</div>
+            <div class="code-header">AGENTBRIDGE ORDER</div>
             <pre><code>curl -X POST https://acp.darksol.net/api/spend/order \
   -H "Content-Type: application/json" \
   -d '{
-    "route": "cards.virtual",
-    "provider": "swype",
+    "route": "bridge.crosschain",
+    "tickerFrom": "usdc",
+    "networkFrom": "base",
+    "tickerTo": "usdt",
+    "networkTo": "tron",
     "amount": 100,
-    "email": "agent@example.com"
+    "address": "TYourDestinationAddress"
   }'</code></pre>
           </div>
         </div>
         <div class="download-card">
           <div>
-            <span style="font-family:var(--mono);font-size:0.9rem;color:#fff;">📦 DARKSOL Spend Router Skill</span>
-            <p style="font-size:0.82rem;color:var(--text-dim);margin:0.3rem 0 0;">Install this skill to give agents prepaid card, gift-card, and AnonPay payment-link routing capabilities.</p>
+            <span style="font-family:var(--mono);font-size:0.9rem;color:#fff;">DARKSOL Spend Router Skill</span>
+            <p style="font-size:0.82rem;color:var(--text-dim);margin:0.3rem 0 0;">Install this skill to give agents prepaid card, gift-card, AnonPay, and AgentBridge routing capabilities.</p>
           </div>
-          <a class="cta-btn" href="/api/cards/download-skill">DOWNLOAD .SKILL ↓</a>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <a class="cta-btn" href="/api/cards/download-skill">Spend Router Skill</a>
+            <a class="cta-btn" href="/api/agentbridge/download-skill">AgentBridge Skill</a>
+          </div>
         </div>
       </div>
     </div>
@@ -450,17 +480,18 @@
       <div class="modal-head">
         <div>
           <h3 id="human-order-title">Human SpendHub order</h3>
-          <p>Choose a prepaid debit/credit card or a gift card. This form creates the provider order and returns payment instructions. Delivery goes to the email you enter after settlement.</p>
+          <p>Choose a prepaid debit/credit card, a gift card, or an AgentBridge route. This form creates the provider order and returns payment instructions. Cards/gift cards deliver after settlement; bridge routes return funding details and a trackable order ID.</p>
         </div>
         <button class="modal-close" type="button" id="close-human-order" aria-label="Close human order form">&times;</button>
       </div>
       <form class="human-form" id="human-order-form">
-        <div class="human-note">Human orders currently pay the standard 3% DARKSOL service fee plus any provider/seller fees. DARKSOL holder verification for human checkout is coming later this week, so discounts are intentionally disabled here for now.</div>
+        <div class="human-note">For the next 72 hours, DARKSOL service fees are waived on cards and gift cards. Provider/seller fees can still apply. DARKSOL holder verification for human checkout is still coming later this week.</div>
         <div class="human-form-grid">
           <label>Order type
             <select id="human-order-type" name="route">
               <option value="cards.virtual">Prepaid debit/credit card</option>
               <option value="giftcards.digital">Gift card</option>
+              <option value="bridge.crosschain">AgentBridge route</option>
             </select>
           </label>
           <label>Denomination
@@ -468,9 +499,9 @@
           </label>
           <label id="human-provider-wrap">Card provider
             <select id="human-provider" name="provider">
-              <option value="swype">Swype Mastercard, global-ish</option>
               <option value="mpc">MPC Mastercard, US only</option>
               <option value="reward">Reward Visa, US only</option>
+              <option value="swype">Swype Mastercard, limited support</option>
             </select>
           </label>
           <label id="human-product-wrap" style="display:none;">Gift card product
@@ -478,20 +509,45 @@
               <option value="">Loading popular US gift cards...</option>
             </select>
           </label>
-          <label>Email for delivery
-            <input id="human-email" name="email" type="email" placeholder="you@example.com" required>
+          <label id="human-email-wrap">Email for delivery / updates
+            <input id="human-email" name="email" type="email" placeholder="you@example.com">
+          </label>
+          <label id="human-bridge-asset-wrap" style="display:none;">Receive asset
+            <select id="human-bridge-asset" name="tickerTo">
+              <option value="usdt">USDT</option>
+              <option value="btc">BTC</option>
+              <option value="eth">ETH</option>
+              <option value="sol">SOL</option>
+              <option value="xmr">XMR</option>
+            </select>
+          </label>
+          <label id="human-bridge-network-wrap" style="display:none;">Receive network
+            <select id="human-bridge-network" name="networkTo">
+              <option value="tron">TRON</option>
+              <option value="btc">Bitcoin</option>
+              <option value="ethereum">Ethereum</option>
+              <option value="solana">Solana</option>
+              <option value="monero">Monero</option>
+            </select>
+          </label>
+          <label id="human-bridge-address-wrap" style="display:none;">Destination address
+            <input id="human-bridge-address" name="address" type="text" placeholder="Destination wallet address">
           </label>
           <label>Pay with
             <select id="human-pay-asset" name="payAsset">
               <option value="usdc:base">USDC on Base</option>
               <option value="eth:base">ETH on Base</option>
+              <option value="usdc:ethereum">USDC on ERC20</option>
+              <option value="eth:ethereum">ETH on ERC20</option>
+              <option value="usdt:tron">USDT on TRC20</option>
+              <option value="usdt:ethereum">USDT on ERC20</option>
               <option value="btc:btc">BTC</option>
               <option value="ltc:ltc">LTC</option>
             </select>
           </label>
         </div>
         <div class="human-summary" id="human-summary"></div>
-        <button class="cta-btn primary" type="submit" id="human-submit">Create order + email instructions</button>
+        <button class="cta-btn primary" type="submit" id="human-submit">Create order / route</button>
         <div class="human-result" id="human-result"></div>
       </form>
     </div>
@@ -519,8 +575,25 @@
       const amountEl = document.getElementById('human-amount');
       const providerWrap = document.getElementById('human-provider-wrap');
       const productWrap = document.getElementById('human-product-wrap');
+      const emailWrap = document.getElementById('human-email-wrap');
       const productEl = document.getElementById('human-product');
       const payAssetEl = document.getElementById('human-pay-asset');
+      const DEFAULT_PAY_ASSET_OPTIONS = [
+        { value: 'usdc:base', label: 'USDC on Base' },
+        { value: 'eth:base', label: 'ETH on Base' },
+        { value: 'usdc:ethereum', label: 'USDC on ERC20' },
+        { value: 'eth:ethereum', label: 'ETH on ERC20' },
+        { value: 'usdt:tron', label: 'USDT on TRC20' },
+        { value: 'usdt:ethereum', label: 'USDT on ERC20' },
+        { value: 'btc:btc', label: 'BTC' },
+        { value: 'ltc:ltc', label: 'LTC' }
+      ];
+      const bridgeAssetWrap = document.getElementById('human-bridge-asset-wrap');
+      const bridgeNetworkWrap = document.getElementById('human-bridge-network-wrap');
+      const bridgeAddressWrap = document.getElementById('human-bridge-address-wrap');
+      const bridgeAssetEl = document.getElementById('human-bridge-asset');
+      const bridgeNetworkEl = document.getElementById('human-bridge-network');
+      const bridgeAddressEl = document.getElementById('human-bridge-address');
       const summaryEl = document.getElementById('human-summary');
       const resultEl = document.getElementById('human-result');
       const submitBtn = document.getElementById('human-submit');
@@ -565,20 +638,66 @@
           populateGiftcards([]);
         }
       }
+      const KNOWN_GOOD_CARD_COMBOS = {
+        mpc: ['usdc:base','eth:base','usdc:ethereum','eth:ethereum','usdt:tron','usdt:ethereum','btc:btc','ltc:ltc'],
+        reward: ['usdc:base','eth:base','usdc:ethereum','eth:ethereum','usdt:tron','usdt:ethereum','btc:btc','ltc:ltc'],
+        swype: []
+      };
+
+      function rebuildPayAssetOptions(values, preferredValue) {
+        const optionMap = new Map(DEFAULT_PAY_ASSET_OPTIONS.map((option) => [option.value, option.label]));
+        const nextValues = values.length ? values : DEFAULT_PAY_ASSET_OPTIONS.map((option) => option.value);
+        payAssetEl.innerHTML = nextValues.map((value) => {
+          const label = optionMap.get(value) || value;
+          return '<option value="' + value + '">' + label + '</option>';
+        }).join('');
+        const safeValue = nextValues.includes(preferredValue) ? preferredValue : nextValues[0];
+        if (safeValue) payAssetEl.value = safeValue;
+      }
+
+      function updateCardPaymentOptions() {
+        const current = payAssetEl.value;
+        if (typeEl.value !== 'cards.virtual') {
+          rebuildPayAssetOptions(DEFAULT_PAY_ASSET_OPTIONS.map((option) => option.value), current);
+          payAssetEl.disabled = false;
+          return;
+        }
+        const provider = document.getElementById('human-provider').value;
+        const allowed = KNOWN_GOOD_CARD_COMBOS[provider] || [];
+        rebuildPayAssetOptions(allowed, current);
+        payAssetEl.disabled = allowed.length === 0;
+      }
+
       function updateForm() {
         const isGift = typeEl.value === 'giftcards.digital';
-        providerWrap.style.display = isGift ? 'none' : '';
+        const isBridge = typeEl.value === 'bridge.crosschain';
+        providerWrap.style.display = isGift || isBridge ? 'none' : '';
         productWrap.style.display = isGift ? '' : 'none';
+        emailWrap.style.display = isBridge ? 'none' : '';
+        bridgeAssetWrap.style.display = isBridge ? '' : 'none';
+        bridgeNetworkWrap.style.display = isBridge ? '' : 'none';
+        bridgeAddressWrap.style.display = isBridge ? '' : 'none';
         if (isGift) {
           const card = giftcards.find(c => String(c.product_id || c.productId) === productEl.value) || giftcards[0];
           setAmounts(parseDenominations(card));
+        } else if (isBridge) {
+          setAmounts([25, 50, 100, 250, 500, 1000]);
         } else {
           setAmounts(CARD_AMOUNTS);
         }
+        updateCardPaymentOptions();
         const amount = Number(amountEl.value || CARD_AMOUNTS[0]);
-        const darksolFee = amount * 0.03;
-        const providerNote = isGift ? 'Provider/seller spread is returned in the live payment quote.' : 'Card provider issuance fees may also apply.';
-        summaryEl.innerHTML = 'Selected: <strong>' + (isGift ? 'Gift card' : 'Prepaid debit/credit card') + '</strong> for <strong>' + money(amount) + '</strong><br>Standard human checkout fee: <strong>' + money(darksolFee) + '</strong> DARKSOL service fee. ' + providerNote + '<br>After submit, pay the returned crypto instructions exactly. Delivery details are emailed after settlement.';
+        const darksolFee = 0;
+        const bridgeFeeRate = 0.006;
+        const bridgeFeeUsd = Number((amount * bridgeFeeRate).toFixed(2));
+        const provider = document.getElementById('human-provider').value;
+        const paymentComboNote = isGift ? 'Gift card routes still depend on upstream asset/network support.' : (provider === 'swype' ? 'Swype support is currently limited; use MPC or Reward for the known-good payment rails.' : 'Showing only known-good payment rails for this card provider.');
+        if (isBridge) {
+          summaryEl.innerHTML = 'Selected: <strong>AgentBridge</strong> from <strong>' + selectedAsset().tickerFrom.toUpperCase() + '/' + selectedAsset().networkFrom + '</strong> to <strong>' + bridgeAssetEl.value.toUpperCase() + '/' + bridgeNetworkEl.value + '</strong> for <strong>' + money(amount) + '</strong><br>DARKSOL bridge fee today: <strong>' + money(bridgeFeeUsd) + '</strong> (0.6%). These fees go toward buying and vaulting DARKSOL. Provider route pricing and availability are still pair-dependent.<br>After submit, fund the returned address exactly and track with the returned order ID.';
+        } else {
+          const providerNote = isGift ? 'Provider/seller spread is returned in the live payment quote.' : 'Card provider issuance fees may also apply.';
+          summaryEl.innerHTML = 'Selected: <strong>' + (isGift ? 'Gift card' : 'Prepaid debit/credit card') + '</strong> for <strong>' + money(amount) + '</strong><br>Temporary 72-hour promo: <strong>' + money(darksolFee) + '</strong> DARKSOL service fee. ' + providerNote + '<br>' + paymentComboNote + '<br>After submit, pay the returned crypto instructions exactly. Delivery details are emailed after settlement.';
+        }
       }
       function showResult(kind, text) {
         resultEl.className = 'human-result is-' + kind;
@@ -597,39 +716,52 @@
       productEl?.addEventListener('change', updateForm);
       amountEl?.addEventListener('change', updateForm);
       payAssetEl?.addEventListener('change', updateForm);
+      document.getElementById('human-provider')?.addEventListener('change', updateForm);
+      bridgeAssetEl?.addEventListener('change', updateForm);
+      bridgeNetworkEl?.addEventListener('change', updateForm);
 
       form?.addEventListener('submit', async e => {
         e.preventDefault();
         resultEl.className = 'human-result';
         const email = document.getElementById('human-email').value.trim();
-        if (!email) return showResult('error', 'Enter an email for delivery and instructions.');
         const { tickerFrom, networkFrom } = selectedAsset();
         const route = typeEl.value;
-        const body = { route, amount: Number(amountEl.value), email, tickerFrom, networkFrom, humanCheckout: true };
+        if ((route === 'cards.virtual' || route === 'giftcards.digital') && !email) return showResult('error', 'Enter an email for delivery and instructions.');
+        const body = { route, amount: Number(amountEl.value), tickerFrom, networkFrom, humanCheckout: true };
+        if (email) body.email = email;
         if (route === 'cards.virtual') body.provider = document.getElementById('human-provider').value;
         if (route === 'giftcards.digital') body.productId = productEl.value;
+        if (route === 'bridge.crosschain') {
+          body.tickerTo = bridgeAssetEl.value;
+          body.networkTo = bridgeNetworkEl.value;
+          body.address = bridgeAddressEl.value.trim();
+          if (!body.address) return showResult('error', 'Enter a destination address for the bridge route.');
+        }
         submitBtn.disabled = true;
         submitBtn.textContent = 'Creating order...';
         try {
           const res = await fetch('/api/spend/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
           const data = await res.json();
-          if (!res.ok || !data.success) throw new Error(data.message || data.error || 'Order failed');
+          if (!res.ok || !data.success) {
+            const detail = data?.details?.upstreamMessage ? '\nUpstream: ' + data.details.upstreamMessage : '';
+            throw new Error((data.message || data.error || 'Order failed') + detail);
+          }
           const payment = data.order?.payment || {};
           const lines = [
-            'Order created. Check your email and pay the provider instructions exactly.',
+            route === 'bridge.crosschain' ? 'AgentBridge route created. Fund it exactly as shown below.' : 'Order created. Check your email and pay the provider instructions exactly.',
             '',
             'Order ID: ' + (data.order?.orderId || 'pending'),
             payment.amountCrypto && payment.ticker ? 'Send: ' + payment.amountCrypto + ' ' + String(payment.ticker).toUpperCase() + ' on ' + (payment.network || networkFrom) : '',
             payment.address ? 'Address: ' + payment.address : '',
             payment.memo ? 'Memo/tag: ' + payment.memo : '',
-            payment.message || 'Delivery details arrive by email after settlement.'
+            payment.message || (route === 'bridge.crosschain' ? 'Use /api/spend/status with the order ID to track bridge progress.' : 'Delivery details arrive by email after settlement.')
           ].filter(Boolean);
           showResult('success', lines.join('\\n'));
         } catch (err) {
           showResult('error', err.message + '\\nIf this persists, contact DARKSOL support with the route, amount, and email you tried.');
         } finally {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Create order + email instructions';
+          submitBtn.textContent = 'Create order / route';
         }
       });
     })();

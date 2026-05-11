@@ -5,6 +5,8 @@
 ### Changed
 - Redesigned `/cards` into the DARKSOL Spend Hub page covering virtual cards, digital gift cards, AnonPay payment links, holder fee waivers, catalog snapshot, and Spend Router API examples.
 - Updated the downloadable card skill into a DARKSOL Spend Router skill covering live `cards.virtual`, `giftcards.digital`, and `payments.anonpay` routes.
+- Tightened prepaid-card provider/payment rail handling so `mpc` and `reward` expose verified known-good funding combos, while `swype` is treated as limited instead of implicitly sharing the same Base rails.
+- Updated the human `/cards` UI to prefer known-good providers/payment rails, reflect real upstream provider compatibility, and explicitly warn that Swype/Obsidian does not support mobile wallets.
 
 ### Added
 - Added packaged `public/dist/darksol-spend-router.skill` while keeping the legacy `darksol-prepaid-cards.skill` artifact as a compatibility alias.

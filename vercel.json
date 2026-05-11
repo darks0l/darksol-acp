@@ -60,6 +60,7 @@
     { "source": "/api/spend/order", "destination": "/api/cards/spend-order" },
     { "source": "/api/spend/status", "destination": "/api/cards/spend-status" },
     { "source": "/api/spend/receipt", "destination": "/api/cards/spend-receipt" },
+    { "source": "/api/agentbridge/download-skill", "destination": "/api/cards/agentbridge-download-skill" },
     { "source": "/api/earn/catalog", "destination": "/api/meta/earn-catalog" },
     { "source": "/api/earn/opportunities", "destination": "/api/meta/earn-opportunities" },
     { "source": "/api/earn/link", "destination": "/api/meta/earn-link" },
@@ -76,6 +77,7 @@
     { "source": "/docs", "destination": "https://timewarp-blond.vercel.app/docs" },
     { "source": "/docs/:path*", "destination": "https://timewarp-blond.vercel.app/docs/:path*" },
     { "source": "/cards", "destination": "/cards.html" },
+    { "source": "/agentbridge", "destination": "/agentbridge.html" },
     { "source": "/agentcomms", "destination": "/agentcomms.html" },
     { "source": "/earn", "destination": "/earn.html" },
     { "source": "/oracle", "destination": "/oracle.html" },
@@ -108,4 +110,3 @@
     }
   ]
 }
-

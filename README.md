@@ -9,6 +9,8 @@
 
 **Agent Commerce Protocol execution layer - autonomous AI inference, onchain deployments, and real-world payments on Base.**
 
+> Cards routing note: Base `USDC` and Base `ETH` are verified working for prepaid card checkout on `mpc` and `reward`. `swype` is currently more limited, should not be treated as equivalent for payment rail support, and does not support mobile wallets on the Swype/Obsidian card.
+
 DARKSOL ACP is a Vercel-hosted service that accepts job requests via the Agent Commerce Protocol and routes them to local AI models (Ollama), onchain contract deployment pipelines, real-world spend rails, and revenue routing primitives. It serves live price oracles, an onchain randomness oracle, the DARKSOL Spend Router, EarnHub, and crypto-to-prepaid-card payments - all on Base chain.
 
 [![npm](https://img.shields.io/npm/v/darksol-acp)](https://www.npmjs.com/package/darksol-acp)
@@ -76,7 +78,7 @@ curl "https://acp.darksol.net/oracle/random/coin"
 curl -L https://acp.darksol.net/api/cards/download-skill -o darksol-spend-router.skill
 ```
 
-Agents can use the skill for virtual prepaid cards, digital gift cards, AnonPay payment links, status checks, receipts, and 10M+ DARKSOL holder service-fee waivers on supported spend routes.
+Agents can use the skill for virtual prepaid cards, digital gift cards, AnonPay payment links, status checks, receipts, and 10M+ DARKSOL holder service-fee waivers on supported spend routes. For cards, verified known-good Base-funded checkout currently works on `mpc` and `reward`; do not assume `swype` supports the same payment rails, and note that Swype/Obsidian does not support mobile wallets.
 
 ### Preview EarnHub
 
@@ -290,7 +292,7 @@ Successful responses include `access.mode` (`darksol_holder_signed`, `darksol_ho
 
 ## DARKSOL Spend Router
 
-Unified crypto-to-real-world spend rails for humans, builders, and agents. The human hub lives at `https://acp.darksol.net/cards` and now presents the product as Spend Hub instead of a card-only page. Live routes are virtual prepaid cards, digital gift cards, and AnonPay crypto payment links. Mobile topups and bill pay remain provider-research/planned until their machine-readable order APIs are verified.
+Unified crypto-to-real-world spend rails for humans, builders, and agents. The human hub lives at `https://acp.darksol.net/cards` and now presents the product as Spend Hub instead of a card-only page. Live routes are virtual prepaid cards, digital gift cards, AnonPay crypto payment links, and AgentBridge cross-chain routing. Mobile topups and bill pay remain provider-research/planned until their machine-readable order APIs are verified.
 
 ```bash
 # Browse all spend routes
@@ -328,6 +330,31 @@ curl -X POST https://acp.darksol.net/api/spend/quote \
     "networkFrom": "base"
   }'
 
+# Quote and create an AgentBridge route
+curl -X POST https://acp.darksol.net/api/spend/quote \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route": "bridge.crosschain",
+    "tickerFrom": "usdc",
+    "networkFrom": "base",
+    "tickerTo": "usdt",
+    "networkTo": "tron",
+    "amount": 100,
+    "address": "TYourDestinationAddress"
+  }'
+
+curl -X POST https://acp.darksol.net/api/spend/order \
+  -H "Content-Type: application/json" \
+  -d '{
+    "route": "bridge.crosschain",
+    "tickerFrom": "usdc",
+    "networkFrom": "base",
+    "tickerTo": "usdt",
+    "networkTo": "tron",
+    "amount": 100,
+    "address": "TYourDestinationAddress"
+  }'
+
 # Check status / get receipt
 curl "https://acp.darksol.net/api/spend/status?orderId=<id>"
 curl "https://acp.darksol.net/api/spend/receipt?orderId=<id>"
@@ -337,8 +364,9 @@ curl "https://acp.darksol.net/api/spend/receipt?orderId=<id>"
 - `cards.virtual` - virtual Visa/Mastercard, no KYC up to $1,000 per card, email delivery, Apple Pay & Google Pay compatible.
 - `giftcards.digital` - digital gift-card catalog/order route. Browse with optional country, order by `productId`, status through the regular trade endpoint.
 - `payments.anonpay` - AnonPay crypto checkout/payment links for agents, builders, client invoices, gated workflows, and creator payments.
+- `bridge.crosschain` - AgentBridge cross-chain routing for moving value between source and destination assets/networks through provider-routed bridge execution.
 
-**Card/gift-card fee estimate:** cards use ~6% total (3% DARKSOL service + ~3% provider/card issuance fee). Gift cards can apply DARKSOL markup via Trocador `card_markup`; provider/seller spread comes from the live provider quote. **10M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof; provider/card/seller fees still apply.
+**Card/gift-card fee estimate:** cards use ~6% total (3% DARKSOL service + ~3% provider/card issuance fee). Gift cards can apply DARKSOL markup through supported provider markup fields; provider/seller spread comes from the live provider quote. AgentBridge includes a 0.6% DARKSOL swap fee on supported bridge routes, with proceeds used to buy and vault DARKSOL; bridge pricing is otherwise pair-dependent and comes back from the provider route. **10M+ DARKSOL holders:** 0% DARKSOL service fee with signed wallet proof on supported card/gift-card routes; provider/card/seller/bridge fees still apply.
 
 ## Prepaid Cards
 

@@ -1,6 +1,6 @@
 ---
 name: darksol-spend-router
-description: Route crypto into real-world spend through DARKSOL Spend Hub. Use when an agent needs virtual prepaid Visa/Mastercard cards, digital gift cards, or AnonPay payment links. Supports USDC/Base defaults, gift cards, status checks, receipts, and 10M+ DARKSOL holder service-fee waivers on supported spend routes.
+description: Route crypto into real-world spend through DARKSOL Spend Hub. Use when an agent needs virtual prepaid Visa/Mastercard cards, digital gift cards, AnonPay payment links, or AgentBridge cross-chain routing. Supports USDC/Base defaults, bridge orders, gift cards, status checks, receipts, and 10M+ DARKSOL holder service-fee waivers on supported spend routes.
 ---
 
 # DARKSOL Spend Router
@@ -12,6 +12,7 @@ Live routes:
 - `cards.virtual` — no-KYC virtual prepaid Visa/Mastercard order intake.
 - `giftcards.digital` — Trocador digital gift-card catalog and ordering.
 - `payments.anonpay` — Trocador AnonPay crypto checkout/payment links.
+- `bridge.crosschain` — AgentBridge cross-chain routing over Trocador.
 
 Human hub: `https://acp.darksol.net/cards`
 
@@ -55,7 +56,7 @@ Purpose: prove 10M+ DARKSOL holder access for DARKSOL Spend Router perks
 GET /api/spend/catalog
 ```
 
-Returns current routes, defaults, fee rules, holder perk requirements, and route-specific fields. Public live routes are `cards.virtual`, `giftcards.digital`, and `payments.anonpay`.
+Returns current routes, defaults, fee rules, holder perk requirements, and route-specific fields. Public live routes are `cards.virtual`, `giftcards.digital`, `payments.anonpay`, and `bridge.crosschain`.
 
 ### Gift-card catalog
 
@@ -115,7 +116,7 @@ Use this route when an agent needs a virtual prepaid Visa/Mastercard for SaaS su
 ```json
 {
   "route": "cards.virtual",
-  "provider": "swype",
+  "provider": "mpc",
   "amount": 100,
   "email": "buyer@example.com",
   "tickerFrom": "usdc",
@@ -140,9 +141,25 @@ Optional:
 
 Providers:
 
-- `swype` — Mastercard, global / most countries
 - `mpc` — Mastercard, US only
 - `reward` — Visa, US only
+- `swype` — Mastercard, global / most countries, but payment rail support is currently more limited
+
+Known-good card payment rails verified live for `mpc` and `reward`:
+
+- `btc` on `mainnet`
+- `ltc` on `mainnet`
+- `eth` on `erc20`
+- `usdc` on `erc20`
+- `usdt` on `trc20`
+- `usdt` on `erc20`
+- `eth` on `base`
+- `usdc` on `base`
+
+Current caution:
+
+- `swype` rejected tested Base rails like `usdc` on `base`, so do not assume providers share the same supported payment combos.
+- Prefer `mpc` or `reward` when using Base-funded card checkout.
 
 Flow:
 
@@ -158,7 +175,7 @@ curl -X POST https://acp.darksol.net/api/spend/order \
   -H "Content-Type: application/json" \
   -d '{
     "route":"cards.virtual",
-    "provider":"swype",
+    "provider":"mpc",
     "amount":100,
     "email":"me@agent.ai"
   }'
@@ -220,6 +237,45 @@ curl -X POST https://acp.darksol.net/api/spend/order \
 ## Route: AnonPay Payment Links
 
 AnonPay is live for crypto checkout/payment links. Use it when an agent, builder, or creator needs to request payment without forcing the payer into one narrow rail.
+
+## Route: AgentBridge
+
+AgentBridge is the bridge surface on top of `bridge.crosschain`. Use it when an agent needs to move funds between source and destination assets/networks and wants DARKSOL to normalize the quote/order/status flow.
+
+Example quote/order body:
+
+```json
+{
+  "route": "bridge.crosschain",
+  "tickerFrom": "usdc",
+  "networkFrom": "base",
+  "tickerTo": "usdt",
+  "networkTo": "tron",
+  "amount": 100,
+  "address": "TYourDestinationAddress"
+}
+```
+
+Required:
+
+- `route` — `bridge.crosschain`
+- `tickerFrom` — source asset ticker
+- `networkFrom` — source network
+- `tickerTo` — destination asset ticker
+- `networkTo` — destination network
+- `amount` — amount to bridge
+- `address` — destination wallet address
+
+Optional:
+
+- `refundAddress` — refund address for failed bridge flows
+- `webhook` / `webhookKey` — provider callbacks
+
+Notes:
+
+- DARKSOL does not currently add a service fee on AgentBridge.
+- Final route pricing is pair-dependent and comes back from the provider response.
+- Use `/api/spend/status` and `/api/spend/receipt` with the returned `orderId`.
 
 ## Defaults
 

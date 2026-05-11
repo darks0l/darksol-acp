@@ -30,7 +30,7 @@ async function getJson(url, headers = {}) {
   return { ok: resp.ok, status: resp.status, data };
 }
 
-function wsHello(relayUrl, token) {
+function wsHelloOnce(relayUrl, token) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(relayUrl, {
       headers: { Authorization: `Bearer ${token}` },
@@ -46,16 +46,33 @@ function wsHello(relayUrl, token) {
     ws.on('message', (raw) => {
       try {
         const data = JSON.parse(String(raw));
-        if (data?.type === 'hello') return finish(resolve, data);
+        if (data?.type === 'hello') return finish(resolve, { ...data, relayUrl });
       } catch {}
     });
     ws.on('unexpected-response', (_req, res) => {
-      finish(reject, new Error(`unexpected-response:${res.statusCode}:${res.headers['x-aim-auth-stage'] || 'unknown'}`));
+      finish(reject, new Error(`unexpected-response:${relayUrl}:${res.statusCode}:${res.headers['x-aim-auth-stage'] || 'unknown'}`));
     });
-    ws.on('error', (error) => finish(reject, error));
-    ws.on('close', () => finish(reject, new Error('websocket_closed_before_hello')));
-    setTimeout(() => finish(reject, new Error('websocket_timeout')), 12000).unref?.();
+    ws.on('error', (error) => finish(reject, new Error(`${relayUrl}:${error.message || error}`)));
+    ws.on('close', () => finish(reject, new Error(`websocket_closed_before_hello:${relayUrl}`)));
+    setTimeout(() => finish(reject, new Error(`websocket_timeout:${relayUrl}`)), 12000).unref?.();
   });
+}
+
+async function wsHello(relayUrl, token) {
+  const trimmed = String(relayUrl || '').trim().replace(/\/$/, '');
+  const candidates = Array.from(new Set([
+    trimmed,
+    trimmed.endsWith('/aim') ? trimmed.slice(0, -4) : `${trimmed}/aim`,
+  ].filter(Boolean)));
+  let lastError = null;
+  for (const candidate of candidates) {
+    try {
+      return await wsHelloOnce(candidate, token);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error('websocket_hello_failed');
 }
 
 async function main() {
@@ -63,7 +80,7 @@ async function main() {
   configureEnv(args);
 
   const baseUrl = (args.baseUrl || process.env.AIM_BASE_URL || 'https://acp.darksol.net').replace(/\/$/, '');
-  const relayUrl = args.relayUrl || process.env.AIM_REALTIME_RELAY_URL || 'wss://resilient-renewal-production-7659.up.railway.app/aim';
+  const relayUrl = (args.relayUrl || process.env.AIM_REALTIME_RELAY_URL || 'wss://resilient-renewal-production-7659.up.railway.app').trim();
   const username = args.username || process.env.AIM_CANARY_USERNAME || 'darksol';
   const password = args.password || process.env.AIM_CANARY_PASSWORD;
   const targetUsername = args.targetUsername || process.env.AIM_CANARY_TARGET_USERNAME || 'echo';
@@ -116,7 +133,7 @@ async function main() {
     threads: { ok: threadsBefore.ok, status: threadsBefore.status, count: Number(threadsBefore.data?.count || 0) },
     events: { ok: events.ok, status: events.status, count: Number(events.data?.count || 0), nextCursor: events.data?.nextCursor || null },
     read: read.skipped ? read : { ok: read.ok, status: read.status },
-    websocket: { ok: true, clientId: ws.clientId, agentId: ws.profile?.agentId || null, handle: ws.profile?.handle || null },
+    websocket: { ok: true, relayUrl: ws.relayUrl || relayUrl, clientId: ws.clientId, agentId: ws.profile?.agentId || null, handle: ws.profile?.handle || null },
   };
 
   const ok = Object.values(checks).every((value) => value?.skipped || value?.ok);
