@@ -98,6 +98,18 @@
     .human-result { display: none; border-radius: 10px; padding: 0.95rem; font-size: 0.88rem; line-height: 1.6; white-space: pre-wrap; }
     .human-result.is-success { display: block; border: 1px solid rgba(0,219,167,0.38); background: rgba(0,219,167,0.08); color: #c9fff2; }
     .human-result.is-error { display: block; border: 1px solid rgba(255,95,86,0.38); background: rgba(255,95,86,0.08); color: #ffd2ce; }
+    .human-result-card { display: grid; gap: 0.9rem; }
+    .human-result-card h4 { margin: 0; font-family: var(--mono); color: #fff; }
+    .human-result-card p { margin: 0; color: #d9fdf5; }
+    .human-result-grid { display: grid; gap: 0.75rem; }
+    .human-result-field { border: 1px solid rgba(106,176,255,0.22); border-radius: 10px; background: rgba(0,0,0,0.22); padding: 0.85rem; }
+    .human-result-label { display: block; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.35rem; }
+    .human-result-value { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .human-result-value code { color: #fff; font-size: 0.9rem; word-break: break-all; }
+    .copy-chip { border: 1px solid rgba(106,176,255,0.28); background: rgba(74,142,255,0.12); color: #fff; border-radius: 999px; padding: 0.45rem 0.75rem; font: inherit; font-size: 0.75rem; cursor: pointer; }
+    .copy-chip:hover { background: rgba(74,142,255,0.2); }
+    .human-result-tips { margin: 0; padding-left: 1.1rem; color: #d9fdf5; }
+    .human-result-tips li { margin: 0.3rem 0; }
     @media (max-width: 640px) { .human-form-grid { grid-template-columns: 1fr; } }
     @media (max-width: 920px) { .route-grid, .fee-grid, .flow-steps, .code-grid, .catalog-grid { grid-template-columns: 1fr; } .status-strip { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 520px) { .status-strip, .endpoint-grid { grid-template-columns: 1fr; } .spend-hero { padding-top: 7rem; } }
@@ -113,6 +125,8 @@
       <ul class="nav-links">
         <li><a href="/">Home</a></li>
         <li><a href="/cards" style="color:var(--blue-bright)">💳 Spend</a></li>
+        <li><a href="/agentbridge">🌉 AgentBridge</a></li>
+        <li><a href="/agentxchange">🔄 AgentXchange</a></li>
         <li><a href="/earn">💸 Earn</a></li>
         <li><a href="/oracle">🎲 Oracle</a></li>
         <li><a href="/facilitator">🤝 Facilitator</a></li>
@@ -132,6 +146,7 @@
       <div class="hero-actions">
         <a class="cta-btn primary" href="#routes">Explore Routes</a>
         <a class="cta-btn" href="/agentbridge">AgentBridge</a>
+        <a class="cta-btn" href="/agentxchange">AgentXchange</a>
         <a class="cta-btn" href="#api">View API</a>
         <a class="cta-btn" href="/api/cards/download-skill">Download Skill</a>
         <a class="cta-btn" href="/earn">Next: EarnHub</a>
@@ -155,7 +170,7 @@
   <section id="routes" class="section">
     <div class="container">
       <h2 class="section-title">// LIVE SPEND ROUTES</h2>
-      <p class="section-sub">Cards were the first route. Gift cards bring the hub into everyday retail, food, travel, and gaming spend. AnonPay adds payment links. AgentBridge adds cross-network routing with the same DARKSOL API surface.</p>
+      <p class="section-sub">Cards were the first route. Gift cards bring the hub into everyday retail, food, travel, and gaming spend. AnonPay adds payment links. AgentBridge adds cross-network routing. AgentXchange adds programmable exchange rails with quotes, swap creation, and normalized settlement tracking.</p>
       <div class="route-grid">
         <article class="route-card fade-in">
           <div class="route-top"><div class="route-icon">💳</div><div class="route-badge">Live</div></div>
@@ -180,6 +195,12 @@
           <h3>bridge.crosschain / AgentBridge</h3>
           <p>AgentBridge creates a provider-backed cross-chain route between source and destination assets/networks with the same quote/order/status flow as the rest of SpendHub.</p>
           <div class="route-meta"><span class="pill">Cross-chain</span><span class="pill">Provider-routed</span><span class="pill">AgentBridge</span></div>
+        </article>
+        <article class="route-card fade-in" aria-label="Live AgentXchange route">
+          <div class="route-top"><div class="route-icon">🔄</div><div class="route-badge">Live</div></div>
+          <h3>exchange.crosschain / AgentXchange</h3>
+          <p>AgentXchange is the programmable exchange surface for route discovery, normalized quotes, address validation, swap creation, and settlement tracking across supported assets.</p>
+          <div class="route-meta"><span class="pill">Exchange</span><span class="pill">Quote → trade → status</span><span class="pill">Base USDC → BTC v1</span></div>
         </article>
       </div>
     </div>
@@ -469,6 +490,7 @@
           <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
             <a class="cta-btn" href="/api/cards/download-skill">Spend Router Skill</a>
             <a class="cta-btn" href="/api/agentbridge/download-skill">AgentBridge Skill</a>
+            <a class="cta-btn" href="/agentxchange-skill/darklabz-agentxchange.md">AgentXchange Skill</a>
           </div>
         </div>
       </div>
@@ -549,6 +571,17 @@
         <div class="human-summary" id="human-summary"></div>
         <button class="cta-btn primary" type="submit" id="human-submit">Create order / route</button>
         <div class="human-result" id="human-result"></div>
+        <div class="human-summary" style="margin-top:1rem;">
+          <strong>Already created an order?</strong><br>
+          Paste the order ID to re-check status or recover payment instructions.
+        </div>
+        <div class="human-form-grid" style="margin-top:0.75rem;">
+          <label style="grid-column:1 / -1;">Order ID lookup
+            <input id="human-order-lookup-id" type="text" placeholder="spend_...">
+          </label>
+        </div>
+        <button class="cta-btn" type="button" id="human-order-lookup-btn" style="margin-top:0.75rem;">Check order status / instructions</button>
+        <div class="human-result" id="human-order-lookup-result"></div>
       </form>
     </div>
   </div>
@@ -597,6 +630,9 @@
       const summaryEl = document.getElementById('human-summary');
       const resultEl = document.getElementById('human-result');
       const submitBtn = document.getElementById('human-submit');
+      const lookupIdEl = document.getElementById('human-order-lookup-id');
+      const lookupBtn = document.getElementById('human-order-lookup-btn');
+      const lookupResultEl = document.getElementById('human-order-lookup-result');
       let giftcards = [];
 
       function escapeAttr(value) {
@@ -617,8 +653,8 @@
         const [tickerFrom, networkFrom] = payAssetEl.value.split(':');
         return { tickerFrom, networkFrom };
       }
-      function setAmounts(values) {
-        amountEl.innerHTML = values.map(v => '<option value="' + v + '">' + money(v) + '</option>').join('');
+      function setAmounts(values, preferredValue) {
+        setSelectOptions(amountEl, values, (value) => money(value), preferredValue);
       }
       function populateGiftcards(cards) {
         giftcards = cards.length ? cards : FALLBACK_GIFTCARDS;
@@ -641,8 +677,18 @@
       const KNOWN_GOOD_CARD_COMBOS = {
         mpc: ['usdc:base','eth:base','usdc:ethereum','eth:ethereum','usdt:tron','usdt:ethereum','btc:btc','ltc:ltc'],
         reward: ['usdc:base','eth:base','usdc:ethereum','eth:ethereum','usdt:tron','usdt:ethereum','btc:btc','ltc:ltc'],
-        swype: []
+        swype: ['busd:bsc','busd:polygon','dai:bsc','usdt:bsc','usdt:polygon','usdt:sol','usdt:tron','usdc:bsc','usdc:polygon','usdc:sol']
       };
+
+      function setSelectOptions(selectEl, values, formatter, preferredValue) {
+        const stringValues = values.map((value) => String(value));
+        selectEl.innerHTML = values.map((value) => '<option value="' + escapeAttr(value) + '">' + formatter(value) + '</option>').join('');
+        const fallbackValue = stringValues[0];
+        const nextValue = preferredValue !== undefined && stringValues.includes(String(preferredValue))
+          ? String(preferredValue)
+          : fallbackValue;
+        if (nextValue !== undefined) selectEl.value = nextValue;
+      }
 
       function rebuildPayAssetOptions(values, preferredValue) {
         const optionMap = new Map(DEFAULT_PAY_ASSET_OPTIONS.map((option) => [option.value, option.label]));
@@ -671,6 +717,7 @@
       function updateForm() {
         const isGift = typeEl.value === 'giftcards.digital';
         const isBridge = typeEl.value === 'bridge.crosschain';
+        const previousAmount = amountEl.value;
         providerWrap.style.display = isGift || isBridge ? 'none' : '';
         productWrap.style.display = isGift ? '' : 'none';
         emailWrap.style.display = isBridge ? 'none' : '';
@@ -679,11 +726,11 @@
         bridgeAddressWrap.style.display = isBridge ? '' : 'none';
         if (isGift) {
           const card = giftcards.find(c => String(c.product_id || c.productId) === productEl.value) || giftcards[0];
-          setAmounts(parseDenominations(card));
+          setAmounts(parseDenominations(card), previousAmount);
         } else if (isBridge) {
-          setAmounts([25, 50, 100, 250, 500, 1000]);
+          setAmounts([25, 50, 100, 250, 500, 1000], previousAmount);
         } else {
-          setAmounts(CARD_AMOUNTS);
+          setAmounts(CARD_AMOUNTS, previousAmount);
         }
         updateCardPaymentOptions();
         const amount = Number(amountEl.value || CARD_AMOUNTS[0]);
@@ -699,9 +746,60 @@
           summaryEl.innerHTML = 'Selected: <strong>' + (isGift ? 'Gift card' : 'Prepaid debit/credit card') + '</strong> for <strong>' + money(amount) + '</strong><br>Temporary 72-hour promo: <strong>' + money(darksolFee) + '</strong> DARKSOL service fee. ' + providerNote + '<br>' + paymentComboNote + '<br>After submit, pay the returned crypto instructions exactly. Delivery details are emailed after settlement.';
         }
       }
-      function showResult(kind, text) {
-        resultEl.className = 'human-result is-' + kind;
-        resultEl.textContent = text;
+      function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+      async function copyText(value, btn) {
+        try {
+          await navigator.clipboard.writeText(String(value || ''));
+          const original = btn?.textContent || 'Copy';
+          if (btn) {
+            btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = original; }, 1200);
+          }
+        } catch {
+          if (btn) btn.textContent = 'Copy failed';
+        }
+      }
+      function buildInstructionCard({ title, intro, orderId, payment = {}, statusText, footer }) {
+        const sendLine = payment.amountCrypto && payment.ticker
+          ? `${payment.amountCrypto} ${String(payment.ticker).toUpperCase()}${payment.network ? ' on ' + payment.network : ''}`
+          : '';
+        const tips = [
+          'Keep your order number and deposit address until the order is complete.',
+          'Send the exact asset and amount shown here.',
+          'You can check order status later with the order number below.',
+          footer || 'Delivery details are sent after settlement, not just order creation.'
+        ].filter(Boolean);
+        return `
+          <div class="human-result-card">
+            <h4>${escapeHtml(title)}</h4>
+            <p>${escapeHtml(intro)}</p>
+            <div class="human-result-grid">
+              ${orderId ? `<div class="human-result-field"><span class="human-result-label">Order number</span><div class="human-result-value"><code>${escapeHtml(orderId)}</code><button class="copy-chip" type="button" data-copy="${escapeHtml(orderId)}">Copy</button></div></div>` : ''}
+              ${sendLine ? `<div class="human-result-field"><span class="human-result-label">Send exactly</span><div class="human-result-value"><code>${escapeHtml(sendLine)}</code><button class="copy-chip" type="button" data-copy="${escapeHtml(sendLine)}">Copy</button></div></div>` : ''}
+              ${payment.address ? `<div class="human-result-field"><span class="human-result-label">Deposit address</span><div class="human-result-value"><code>${escapeHtml(payment.address)}</code><button class="copy-chip" type="button" data-copy="${escapeHtml(payment.address)}">Copy</button></div></div>` : ''}
+              ${payment.memo ? `<div class="human-result-field"><span class="human-result-label">Memo / tag</span><div class="human-result-value"><code>${escapeHtml(payment.memo)}</code><button class="copy-chip" type="button" data-copy="${escapeHtml(payment.memo)}">Copy</button></div></div>` : ''}
+              ${statusText ? `<div class="human-result-field"><span class="human-result-label">Status / next step</span><div class="human-result-value"><code>${escapeHtml(statusText)}</code></div></div>` : ''}
+            </div>
+            <ul class="human-result-tips">${tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+          </div>`;
+      }
+      function setResult(targetEl, kind, text, html) {
+        targetEl.className = 'human-result is-' + kind;
+        if (html) {
+          targetEl.innerHTML = html;
+          targetEl.style.whiteSpace = 'normal';
+        } else {
+          targetEl.textContent = text;
+          targetEl.style.whiteSpace = 'pre-line';
+        }
+      }
+      function showResult(kind, text, html) {
+        setResult(resultEl, kind, text, html);
+      }
+      function showLookupResult(kind, text, html) {
+        setResult(lookupResultEl, kind, text, html);
       }
 
       openBtn?.addEventListener('click', async () => {
@@ -712,6 +810,11 @@
       closeBtn?.addEventListener('click', () => modal.classList.remove('is-open'));
       modal?.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('is-open'); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('is-open'); });
+      document.addEventListener('click', e => {
+        const btn = e.target.closest('[data-copy]');
+        if (!btn) return;
+        copyText(btn.getAttribute('data-copy'), btn);
+      });
       typeEl?.addEventListener('change', updateForm);
       productEl?.addEventListener('change', updateForm);
       amountEl?.addEventListener('change', updateForm);
@@ -719,6 +822,54 @@
       document.getElementById('human-provider')?.addEventListener('change', updateForm);
       bridgeAssetEl?.addEventListener('change', updateForm);
       bridgeNetworkEl?.addEventListener('change', updateForm);
+
+      lookupBtn?.addEventListener('click', async () => {
+        const orderId = lookupIdEl.value.trim();
+        if (!orderId) return showLookupResult('error', 'Paste an order ID first.');
+        lookupBtn.disabled = true;
+        lookupBtn.textContent = 'Checking order...';
+        lookupResultEl.className = 'human-result';
+        try {
+          const res = await fetch('/api/spend/status?orderId=' + encodeURIComponent(orderId));
+          const data = await res.json();
+          if (!res.ok) {
+            const detail = data?.details?.upstreamMessage ? '\nUpstream: ' + data.details.upstreamMessage : '';
+            throw new Error((data.message || data.error || 'Status lookup failed') + detail);
+          }
+          const order = data.order || data.status || data;
+          const payment = order?.payment || data.payment || {};
+          const status = order?.status || data.status || 'unknown';
+          const lines = [
+            'Order status: ' + status,
+            order?.orderId || data.orderId ? 'Order ID: ' + (order?.orderId || data.orderId) : '',
+            payment.amountCrypto && payment.ticker ? 'Send: ' + payment.amountCrypto + ' ' + String(payment.ticker).toUpperCase() + ' on ' + (payment.network || '') : '',
+            payment.address ? 'Address: ' + payment.address : '',
+            payment.memo ? 'Memo/tag: ' + payment.memo : '',
+            order?.updatedAt ? 'Last update: ' + order.updatedAt : '',
+            status === 'paid' || status === 'settled'
+              ? 'Payment looks settled. Delivery email should follow the provider flow.'
+              : (payment.address ? 'Order exists but does not look settled yet. Use the payment instructions above exactly.' : 'Order exists, but this status response did not include payment instructions.')
+          ].filter(Boolean);
+          const html = buildInstructionCard({
+            title: status === 'paid' || status === 'settled' ? 'Order found' : 'Payment instructions recovered',
+            intro: status === 'paid' || status === 'settled'
+              ? 'This order looks settled. Keep the order number until delivery is complete.'
+              : 'Your order is still open. Save these instructions and fund it exactly as shown.',
+            orderId: order?.orderId || data.orderId,
+            payment,
+            statusText: 'Current status: ' + status + (order?.updatedAt ? ' • Last update: ' + order.updatedAt : ''),
+            footer: status === 'paid' || status === 'settled'
+              ? 'If the email is delayed, keep checking status with this order number.'
+              : 'Use the order number to check status again any time.'
+          });
+          showLookupResult('success', lines.join('\n'), html);
+        } catch (err) {
+          showLookupResult('error', err.message + '\nIf this persists, send DARKSOL support the order ID.');
+        } finally {
+          lookupBtn.disabled = false;
+          lookupBtn.textContent = 'Check order status / instructions';
+        }
+      });
 
       form?.addEventListener('submit', async e => {
         e.preventDefault();
@@ -747,16 +898,32 @@
             throw new Error((data.message || data.error || 'Order failed') + detail);
           }
           const payment = data.order?.payment || {};
+          if (!payment.network) payment.network = networkFrom;
+          const orderId = data.order?.orderId || 'pending';
           const lines = [
-            route === 'bridge.crosschain' ? 'AgentBridge route created. Fund it exactly as shown below.' : 'Order created. Check your email and pay the provider instructions exactly.',
+            route === 'bridge.crosschain'
+              ? 'AgentBridge route created. Fund it exactly as shown below.'
+              : 'Order created. Pay the provider instructions exactly. Card details are emailed only after settlement.',
             '',
-            'Order ID: ' + (data.order?.orderId || 'pending'),
+            'Order ID: ' + orderId,
             payment.amountCrypto && payment.ticker ? 'Send: ' + payment.amountCrypto + ' ' + String(payment.ticker).toUpperCase() + ' on ' + (payment.network || networkFrom) : '',
             payment.address ? 'Address: ' + payment.address : '',
             payment.memo ? 'Memo/tag: ' + payment.memo : '',
-            payment.message || (route === 'bridge.crosschain' ? 'Use /api/spend/status with the order ID to track bridge progress.' : 'Delivery details arrive by email after settlement.')
+            payment.message || (route === 'bridge.crosschain' ? 'Use /api/spend/status with the order ID to track bridge progress.' : 'After payment settles, delivery details are sent by email.')
           ].filter(Boolean);
-          showResult('success', lines.join('\\n'));
+          const html = buildInstructionCard({
+            title: route === 'bridge.crosschain' ? 'Bridge route created' : 'Order created',
+            intro: route === 'bridge.crosschain'
+              ? 'Save these funding instructions now. You will need the order number to track route progress.'
+              : 'Save this order number and deposit address now. If the email is delayed, this screen still gives you what you need to complete payment and track status.',
+            orderId,
+            payment,
+            statusText: payment.message || (route === 'bridge.crosschain' ? 'Track route progress with your order number.' : 'Pay first. Delivery email comes after settlement.'),
+            footer: route === 'bridge.crosschain'
+              ? 'Keep this information until the bridge route is complete.'
+              : 'Keep this information until your card or gift card is delivered.'
+          });
+          showResult('success', lines.join('\\n'), html);
         } catch (err) {
           showResult('error', err.message + '\\nIf this persists, contact DARKSOL support with the route, amount, and email you tried.');
         } finally {

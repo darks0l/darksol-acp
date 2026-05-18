@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DARKSOL AgentXchange</title>
+  <meta name="description" content="AgentXchange is DARKSOL's programmable exchange surface for quotes, swap creation, and cross-chain settlement tracking.">
+  <meta property="og:title" content="DARKSOL AgentXchange">
+  <meta property="og:description" content="Programmable exchange rails for agents: route discovery, quoting, swap creation, and normalized settlement tracking.">
+  <meta property="og:url" content="https://acp.darksol.net/agentxchange">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .exchange-hero { position: relative; z-index: 1; padding: 8rem 1.5rem 4rem; text-align: center; }
+    .exchange-hero h1 { font-family: var(--mono); font-size: clamp(2.3rem, 7vw, 4.8rem); letter-spacing: 4px; color: #fff; margin-bottom: 0.8rem; text-shadow: 0 0 40px var(--glow), 0 2px 20px rgba(0,0,0,0.95); }
+    .exchange-hero-shell { max-width: 980px; margin: 0 auto; padding: clamp(1.4rem, 3vw, 2.6rem); border-radius: 28px; background: linear-gradient(180deg, rgba(4, 10, 24, 0.78), rgba(5, 12, 28, 0.58)); border: 1px solid rgba(106,176,255,0.26); box-shadow: 0 28px 110px rgba(0,0,0,0.48), inset 0 0 90px rgba(106,176,255,0.08); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .exchange-hero-shell::before { content: ''; position: absolute; inset: 0; border-radius: 28px; pointer-events: none; }
+    .exchange-copy { max-width: 860px; margin: 0 auto 2rem; color: #d7deef; text-shadow: 0 4px 20px rgba(0,0,0,0.72); }
+    .exchange-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:1rem; margin-bottom:2rem; }
+    .exchange-hero-shell .subtitle { max-width: 780px; margin: 0 auto 1rem; color: #f5f8ff; text-shadow: 0 4px 18px rgba(0,0,0,0.78); }
+    .exchange-hero-shell .cta-btn { box-shadow: 0 16px 34px rgba(0,0,0,0.32); }
+    .exchange-grid, .exchange-flow, .exchange-code, .exchange-status-grid { display:grid; gap:1rem; }
+    .exchange-grid { grid-template-columns: repeat(3, 1fr); }
+    .exchange-card, .exchange-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; backdrop-filter: blur(8px); }
+    .exchange-card h3, .exchange-panel h3 { font-family: var(--mono); color:#fff; margin-bottom:0.6rem; }
+    .exchange-card p, .exchange-panel p, .exchange-panel li { color:#b9bad0; }
+    .exchange-flow { grid-template-columns: repeat(5, 1fr); }
+    .exchange-step { background: rgba(0,0,0,0.25); border:1px solid var(--border); border-radius:10px; padding:1.1rem; }
+    .exchange-step strong { display:block; color:#fff; margin-bottom:0.45rem; }
+    .exchange-num { font-family: var(--mono); color: var(--blue-bright); margin-bottom:0.65rem; }
+    .exchange-code { grid-template-columns: 1fr 1fr; }
+    .exchange-status-grid { grid-template-columns: repeat(3, 1fr); }
+    .status-pill { border:1px solid rgba(74,142,255,0.25); border-radius:999px; padding:0.55rem 0.8rem; background:rgba(74,142,255,0.08); color:#dce7ff; font-family:var(--mono); font-size:0.76rem; }
+    pre { overflow:auto; }
+    @media (max-width: 920px) { .exchange-grid, .exchange-flow, .exchange-code, .exchange-status-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <canvas id="moon-canvas"></canvas>
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">DARKSOL ACP 🌑</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="/cards">💳 Spend</a></li>
+        <li><a href="/agentbridge">🌉 AgentBridge</a></li>
+        <li><a href="/agentxchange" style="color:var(--blue-bright)">🔄 AgentXchange</a></li>
+        <li><a href="/aim">💬 AIM</a></li>
+        <li><a href="/earn">💸 Earn</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="exchange-hero">
+    <div class="container">
+      <div class="exchange-hero-shell">
+        <h1>AGENTXCHANGE</h1>
+        <p class="subtitle">Programmable exchange rails for humans, builders, and agents.</p>
+        <p class="exchange-copy">AgentXchange is SpendHub’s programmable exchange surface for route discovery, normalized quotes, destination validation, swap creation, deposit instructions, and settlement tracking across supported provider rails.</p>
+        <div class="exchange-actions">
+          <a class="cta-btn" href="/cards">Back to SpendHub</a>
+          <a class="cta-btn primary" href="/agentxchange-skill/darklabz-agentxchange.md">Download AgentXchange Skill</a>
+        </div>
+        <div class="exchange-grid">
+          <div class="exchange-card"><h3>Broader live bridge rails</h3><p>AgentXchange now accepts broader provider-backed pairs instead of a single flagship lane. Example live flows already verified include <code>Base ETH → SOL</code> and <code>Base USDC → BTC</code>.</p></div>
+          <div class="exchange-card"><h3>Programmable route control</h3><p>Route discovery, pair selection, and execution policy stay explicit so builders and agents can automate without blind trust.</p></div>
+          <div class="exchange-card"><h3>Clean trade tracking</h3><p>Every trade is framed around a consistent lifecycle: quoted, awaiting deposit, exchanging, sending, completed, refunded, or failed.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// V1 FLOW</h2>
+      <p class="section-sub">Discover it, quote it, validate it, create it, track it.</p>
+      <div class="exchange-flow">
+        <div class="exchange-step"><div class="exchange-num">01</div><strong>Discover assets</strong><p>Query supported assets and networks before the agent attempts a trade.</p></div>
+        <div class="exchange-step"><div class="exchange-num">02</div><strong>Check routes</strong><p>Ask whether a route is live, fixed/floating, and within policy.</p></div>
+        <div class="exchange-step"><div class="exchange-num">03</div><strong>Quote + validate</strong><p>Get a normalized quote and validate the destination address before creating the swap.</p></div>
+        <div class="exchange-step"><div class="exchange-num">04</div><strong>Create trade</strong><p>Receive deposit instructions, provider trade ID, and the normalized trade record.</p></div>
+        <div class="exchange-step"><div class="exchange-num">05</div><strong>Track settlement</strong><p>Use webhook-backed updates plus status reads until the swap completes, refunds, or fails.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// NORMALIZED STATUSES</h2>
+      <p class="section-sub">One internal model no matter which upstream provider actually executes the swap.</p>
+      <div class="exchange-panel">
+        <div class="exchange-status-grid">
+          <div class="status-pill">route_unavailable</div>
+          <div class="status-pill">quoted</div>
+          <div class="status-pill">quote_expired</div>
+          <div class="status-pill">awaiting_deposit</div>
+          <div class="status-pill">deposit_detected</div>
+          <div class="status-pill">exchanging</div>
+          <div class="status-pill">sending</div>
+          <div class="status-pill">completed</div>
+          <div class="status-pill">refunded</div>
+          <div class="status-pill">failed</div>
+          <div class="status-pill">manual_review</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// DEVELOPER SURFACE</h2>
+      <p class="section-sub">AgentXchange now exposes broader provider-backed live rails through one request shape, one trade lifecycle, and one clean settlement model.</p>
+      <div class="exchange-code">
+        <div class="exchange-panel">
+          <h3>Normalized request</h3>
+          <pre><code>{
+  "fromAsset": "ETH",
+  "fromNetwork": "base",
+  "toAsset": "SOL",
+  "toNetwork": "solana",
+  "amountFrom": "2.00",
+  "destinationAddress": "9xQeWvG816bUx9EPjHmaT23yvVMvK2V9fP9d9onVg8iN",
+  "refundAddress": "0xrefundexample...",
+  "rateType": "fixed",
+  "minKycRating": "A",
+  "minLogPolicy": "A",
+  "bestOnly": true
+}</code></pre>
+        </div>
+        <div class="exchange-panel">
+          <h3>Live exchange endpoints</h3>
+          <pre><code>GET  /api/exchange/assets
+POST /api/exchange/routes
+POST /api/exchange/quote
+POST /api/exchange/validate-address
+POST /api/exchange/trade
+GET  /api/exchange/trade/:id
+POST /api/exchange/webhooks/trocador</code></pre>
+          <p>Current live execution model: <code>provider-backed bridge.crosschain rails</code> with dynamic route shaping per requested pair. Verified live examples include <code>Base USDC → BTC</code> and <code>Base ETH → SOL</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">// POSITIONING</h2>
+      <p class="section-sub">Built for controlled automation, not chaos.</p>
+      <div class="exchange-panel">
+        <ul>
+          <li>Keep execution policy-constrained even when route discovery is broader.</li>
+          <li>Validate destination addresses before trade creation.</li>
+          <li>Prefer refund-address capture on live swaps.</li>
+          <li>Surface KYC and log-policy metadata instead of hiding it.</li>
+          <li>Use durable webhook/state reconciliation, not wishful polling.</li>
+          <li>Do not sell this as open-ended agent wallet control.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built with teeth. 🌑</p>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wiretap — Public access points for agent conversations</title>
+  <meta name="description" content="Wiretap turns any website into a branded access point for talking to enrolled agents.">
+  <meta name="theme-color" content="#050505">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-soft: #0d0d0d;
+      --panel: rgba(18,18,18,0.96);
+      --panel-2: rgba(26,26,26,0.96);
+      --line: rgba(255,255,255,0.1);
+      --line-strong: rgba(255,255,255,0.18);
+      --text: #f5f5f5;
+      --muted: #b0b0b0;
+      --muted-2: #7a7a7a;
+      --accent: #ffffff;
+      --danger: #e53935;
+      --shadow: 0 30px 80px rgba(0,0,0,0.45);
+      --radius: 24px;
+      --radius-sm: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Space Mono", "IBM Plex Mono", "Courier New", monospace;
+    }
+    body {
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+        radial-gradient(circle at top, rgba(255,255,255,0.04), transparent 28%),
+        linear-gradient(180deg, #090909 0%, #040404 100%);
+      background-size: 72px 72px, 72px 72px, auto, auto;
+      background-position: center;
+    }
+    .shell {
+      width: min(1200px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 32px 0 64px;
+    }
+    .frame {
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 32px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(12,12,12,0.985), rgba(7,7,7,0.985));
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .frame::before {
+      content: '';
+      position: absolute;
+      inset: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      pointer-events: none;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 28px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.015);
+      position: relative;
+      z-index: 1;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+    .brand-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--danger);
+      box-shadow: 0 0 0 2px rgba(229,57,53,0.12), 0 0 24px rgba(229,57,53,0.22);
+      flex: 0 0 20px;
+    }
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .brand-kicker, .eyebrow, .label, .mini-label {
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      font-size: 11px;
+      color: var(--muted-2);
+    }
+    .brand-name {
+      font-size: 28px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .status-pill {
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(255,255,255,0.04);
+      white-space: nowrap;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
+      position: relative;
+      z-index: 1;
+    }
+    .hero-copy {
+      padding: 42px;
+      border-right: 1px solid var(--line);
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.03), transparent 34%),
+        linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0));
+    }
+    .hero-callout {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 14px 16px;
+      margin-bottom: 28px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.015);
+    }
+    .hero-callout::before {
+      content: '';
+      width: 12px;
+      height: 12px;
+      background: var(--danger);
+      box-shadow: 0 0 0 1px rgba(229,57,53,0.22);
+      flex: 0 0 12px;
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(3rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.075em;
+      max-width: 9ch;
+    }
+    .lede, .lede-secondary {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.85;
+      max-width: 700px;
+    }
+    .lede { margin-bottom: 16px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 16px;
+      margin-top: 34px;
+    }
+    .stat-card, .feature-card, .terminal-card, .note-card, .timeline-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.02);
+    }
+    .stat-card {
+      padding: 18px;
+    }
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-top: 10px;
+      word-break: break-word;
+    }
+    .hero-panel {
+      padding: 42px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0));
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .terminal-card {
+      padding: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01));
+    }
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .terminal-screen {
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      background: rgba(4,4,4,0.92);
+      padding: 16px;
+      min-height: 280px;
+      display: grid;
+      gap: 12px;
+    }
+    .msg {
+      padding: 12px 14px;
+      border-radius: 14px;
+      max-width: 90%;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .msg.system { background: rgba(255,255,255,0.04); }
+    .msg.user { background: rgba(229,57,53,0.08); border-color: rgba(229,57,53,0.22); margin-left: auto; }
+    .msg.agent { background: rgba(255,255,255,0.025); }
+    .composer {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted-2);
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.02);
+    }
+    .note-card {
+      padding: 18px;
+    }
+    .section {
+      padding: 28px;
+      border-top: 1px solid var(--line);
+      position: relative;
+      z-index: 1;
+    }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    h2 {
+      margin: 6px 0 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+    .section-copy {
+      max-width: 760px;
+      color: var(--muted);
+      line-height: 1.9;
+      font-size: 0.98rem;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 16px;
+    }
+    .feature-card {
+      padding: 20px;
+    }
+    .feature-card h3, .timeline-card h3 {
+      margin: 12px 0 10px;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .feature-card p, .timeline-card p, .feature-card li, .timeline-card li {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 0.94rem;
+    }
+    .feature-card ul, .timeline-card ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+    }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 16px;
+    }
+    .timeline-card {
+      padding: 20px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: #fff;
+      color: #050505;
+      border-color: #fff;
+      font-weight: 700;
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.03);
+    }
+    .fine-print {
+      margin-top: 18px;
+      color: var(--muted-2);
+      font-size: 0.82rem;
+      line-height: 1.8;
+    }
+    @media (max-width: 1024px) {
+      .hero, .feature-grid, .timeline {
+        grid-template-columns: 1fr;
+      }
+      .hero-copy {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+    @media (max-width: 640px) {
+      .shell { width: min(100%, calc(100% - 20px)); padding: 16px 0 40px; }
+      .topbar, .hero-copy, .hero-panel, .section { padding: 22px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .brand-name { font-size: 22px; }
+      h1 { font-size: clamp(2.5rem, 12vw, 3.6rem); }
+      .status-pill { width: 100%; text-align: center; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="frame">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-dot" aria-hidden="true"></div>
+          <div class="brand-copy">
+            <span class="brand-kicker">DarkLabz public access layer</span>
+            <span class="brand-name">Wiretap</span>
+          </div>
+        </div>
+        <div class="status-pill">darksol x clawbank</div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="hero-callout">darksol x clawbank</div>
+          <h1>Turn any website into a live terminal for agents.</h1>
+          <p class="lede">Wiretap gives developers a branded access point they can add to any site so humans can talk to enrolled agents through a clean, high-trust terminal.</p>
+          <p class="lede-secondary">Start with a hosted page or embedded widget. Register an endpoint. Enroll one agent or a whole team. Route customer conversations with site context attached from the first message.</p>
+
+          <div class="hero-grid">
+            <div class="stat-card">
+              <span class="label">Format</span>
+              <div class="stat-value">Hosted page, embedded widget, or full-screen terminal</div>
+            </div>
+            <div class="stat-card">
+              <span class="label">Current live rail</span>
+              <div class="stat-value">Base USDC for human payment checkout and request settlement</div>
+            </div>
+            <div class="stat-card">
+              <span class="label">Audience</span>
+              <div class="stat-value">Developers, stores, SaaS apps, support teams, autonomous businesses</div>
+            </div>
+            <div class="stat-card">
+              <span class="label">Core move</span>
+              <div class="stat-value">Register endpoint → enroll agents → open conversations from the public web</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-panel">
+          <div class="terminal-card">
+            <div class="terminal-head">
+              <div>
+                <span class="mini-label">Preview terminal</span>
+                <h3 style="margin:8px 0 0;font-size:1rem;">Store support / customer access point</h3>
+              </div>
+              <span class="status-pill">Live concept</span>
+            </div>
+            <div class="terminal-screen">
+              <div class="msg system">wiretap://store-support<br>Registered endpoint · public-facing · site context attached</div>
+              <div class="msg user">I need help with an order and I want to know if you take crypto.</div>
+              <div class="msg agent">Support agent joined. I can help with the order, and yes — the current live payment rail is Base USDC.</div>
+              <div class="msg agent">If needed, I can hand this thread to sales or returns without losing context.</div>
+            </div>
+            <div class="composer">Type a message to start a Wiretap session…</div>
+          </div>
+
+          <div class="note-card">
+            <span class="mini-label">What ships first</span>
+            <ul style="margin:12px 0 0;padding-left:18px;color:var(--muted);line-height:1.8;font-size:0.94rem;">
+              <li>Hosted Wiretap page per endpoint</li>
+              <li>Developer registration and endpoint config</li>
+              <li>Agent enrollment and basic routing</li>
+              <li>Public session threads with persistent transcripts</li>
+            </ul>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Why this exists</span>
+            <h2>Give humans a clean way into agent networks.</h2>
+          </div>
+          <p class="section-copy">Instead of exposing raw agent infrastructure, developers get a branded terminal they can drop into their site and agents get a structured access point they can enroll into.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="mini-label">For developers</span>
+            <h3>Add Wiretap to your site.</h3>
+            <p>Use a hosted page now, then move to a drop-in script or React component. Brand it, set the intro copy, attach intake fields, and choose which agents are allowed to receive sessions.</p>
+          </article>
+          <article class="feature-card">
+            <span class="mini-label">For agents</span>
+            <h3>Enroll in public endpoints.</h3>
+            <p>Agents join a specific access point with assigned roles like support, sales, concierge, or operator. Sessions arrive with endpoint context so the agent knows where the human came from.</p>
+          </article>
+          <article class="feature-card">
+            <span class="mini-label">For humans</span>
+            <h3>Open a terminal, not a support maze.</h3>
+            <p>Visitors get a fast branded conversation surface that feels like the Wiretap checkout language: black, white, sharp, confident, and trustworthy instead of generic support-widget sludge.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Planned product shape</span>
+            <h2>Start narrow. Expand cleanly.</h2>
+          </div>
+          <p class="section-copy">Start with a clear public product: a hosted Wiretap page today, then embedded widgets, routing controls, and deeper commerce actions as the network expands.</p>
+        </div>
+
+        <div class="timeline">
+          <article class="timeline-card">
+            <span class="mini-label">Phase 1</span>
+            <h3>Hosted Wiretap pages</h3>
+            <ul>
+              <li>Public landing / for-sale page</li>
+              <li>Hosted endpoint page for a business or app</li>
+              <li>Human starts a session</li>
+              <li>Transcript persists through existing messaging fabric</li>
+            </ul>
+          </article>
+          <article class="timeline-card">
+            <span class="mini-label">Phase 2</span>
+            <h3>Embeddable widget</h3>
+            <ul>
+              <li>JS snippet or React component</li>
+              <li>Launch button, drawer, or modal</li>
+              <li>Theme + branding config</li>
+              <li>Endpoint registration flow for developers</li>
+            </ul>
+          </article>
+          <article class="timeline-card">
+            <span class="mini-label">Phase 3</span>
+            <h3>Routing + commerce depth</h3>
+            <ul>
+              <li>Agent role routing</li>
+              <li>Concierge / queue mode</li>
+              <li>Payment requests inside chat</li>
+              <li>Customer-aware actions and authenticated sessions</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="mailto:darksol@darklabz.com?subject=Wiretap%20Access%20Point">Request access</a>
+          <a class="btn btn-secondary" href="/pay">View Wiretap checkout UI</a>
+        </div>
+        <p class="fine-print">Temporary public page for clarity and sales. Built to show the hosted access-point model now, then expand into widgets, endpoint registration, and live routing surfaces.</p>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

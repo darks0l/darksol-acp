@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wiretap Payment</title>
+  <meta name="description" content="Pay a Wiretap request in USDC on Base.">
+  <meta name="theme-color" content="#050505">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-soft: #0d0d0d;
+      --panel: rgba(18,18,18,0.96);
+      --panel-2: rgba(26,26,26,0.96);
+      --line: rgba(255,255,255,0.1);
+      --line-strong: rgba(255,255,255,0.18);
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --muted-2: #7a7a7a;
+      --accent: #ffffff;
+      --success: #9ae6b4;
+      --danger: #ff9b9b;
+      --shadow: 0 30px 80px rgba(0,0,0,0.45);
+      --radius: 24px;
+      --radius-sm: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "Space Mono", "IBM Plex Mono", "Courier New", monospace; }
+    body {
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+        radial-gradient(circle at top, rgba(255,255,255,0.04), transparent 28%),
+        linear-gradient(180deg, #090909 0%, #040404 100%);
+      background-size: 72px 72px, 72px 72px, auto, auto;
+      background-position: center;
+    }
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+    }
+    .card {
+      width: min(100%, 1180px);
+      display: grid;
+      grid-template-columns: minmax(320px, 1.08fr) minmax(300px, 0.92fr);
+      background: linear-gradient(180deg, rgba(12,12,12,0.985), rgba(7,7,7,0.985));
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero {
+      padding: 40px;
+      position: relative;
+      border-right: 1px solid var(--line);
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.03), transparent 34%),
+        linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0));
+      z-index: 1;
+    }
+    .panel {
+      padding: 40px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0));
+    }
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .logo-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #e53935;
+      box-shadow: 0 0 0 2px rgba(229,57,53,0.12), 0 0 24px rgba(229,57,53,0.22);
+      flex: 0 0 22px;
+    }
+    .logo-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .logo-kicker {
+      font-size: 11px;
+      letter-spacing: 0.34em;
+      color: var(--muted-2);
+      text-transform: uppercase;
+    }
+    .logo-name {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .hero-tagline {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 14px 16px;
+      margin-bottom: 28px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.015);
+    }
+    .hero-tagline::before {
+      content: '';
+      width: 12px;
+      height: 12px;
+      background: #e53935;
+      box-shadow: 0 0 0 1px rgba(229,57,53,0.22);
+      flex: 0 0 12px;
+    }
+    h1 {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(3.3rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 0.95;
+      margin: 0 0 22px;
+      letter-spacing: -0.075em;
+      max-width: 8ch;
+    }
+    .lede {
+      margin: 0 0 18px;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 640px;
+    }
+    .lede-secondary {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.9;
+      color: var(--muted);
+      max-width: 680px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 16px;
+      margin-top: 34px;
+    }
+    .hero-stat {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      background: rgba(255,255,255,0.02);
+    }
+    .hero-stat-label {
+      display: block;
+      color: var(--muted-2);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 10px;
+    }
+    .hero-stat-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .pay-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .pay-title h2 {
+      margin: 0;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+    .status-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(255,255,255,0.04);
+      white-space: nowrap;
+    }
+    .status-pill.paid { color: var(--success); border-color: rgba(154,230,180,0.28); background: rgba(154,230,180,0.08); }
+    .status-pill.expired, .status-pill.error { color: var(--danger); border-color: rgba(255,155,155,0.28); background: rgba(255,155,155,0.08); }
+    .amount-box {
+      padding: 22px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01));
+      margin-bottom: 18px;
+    }
+    .amount-kicker {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--muted-2);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .amount-value {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+    }
+    .amount-sub {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+    .detail-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .payment-methods {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .payment-methods-label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--muted-2);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .method-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.02);
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+    }
+    .method-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+    }
+    .method-card input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .method-card label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 16px;
+      cursor: pointer;
+    }
+    .method-card.active {
+      border-color: rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.05);
+    }
+    .method-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      flex: 0 0 46px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    }
+    .method-icon svg {
+      width: 26px;
+      height: 26px;
+    }
+    .method-copy {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .method-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .method-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .method-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .method-badge {
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(255,255,255,0.04);
+    }
+    .method-badge.live {
+      color: #fff;
+    }
+    .method-badge.soon {
+      color: #ffb066;
+      border-color: rgba(255,176,102,0.26);
+      background: rgba(255,176,102,0.08);
+    }
+    .detail-row {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.02);
+    }
+    .detail-row .label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--muted-2);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .detail-row .value {
+      font-size: 0.97rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .actions {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    button, .ghost-link {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      border-radius: 16px;
+      font-size: 0.96rem;
+      font-weight: 650;
+      padding: 15px 18px;
+      transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      text-decoration: none;
+      text-align: center;
+    }
+    button:hover, .ghost-link:hover { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+    .primary {
+      background: #f4f4f4;
+      color: #090909;
+    }
+    .secondary {
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+    }
+    .ghost-link {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .helper {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .message {
+      margin-top: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.025);
+      color: var(--text);
+      display: none;
+      white-space: pre-wrap;
+    }
+    .message.show { display: block; }
+    .message.success {
+      border-color: rgba(154,230,180,0.24);
+      background: rgba(154,230,180,0.08);
+    }
+    .message.error {
+      border-color: rgba(255,155,155,0.24);
+      background: rgba(255,155,155,0.08);
+    }
+    .footer-note {
+      margin-top: 24px;
+      color: var(--muted-2);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .skeleton {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.05);
+      color: transparent !important;
+      border-radius: 10px;
+    }
+    .skeleton::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer { 100% { transform: translateX(100%); } }
+    @media (max-width: 980px) {
+      .card { grid-template-columns: 1fr; }
+      .hero { border-right: 0; border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 640px) {
+      .hero, .panel { padding: 24px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .logo-wrap {
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      .logo-dot {
+        width: 16px;
+        height: 16px;
+        flex-basis: 16px;
+      }
+      .logo-copy {
+        gap: 6px;
+      }
+      .logo-name { font-size: 26px; }
+      .logo-kicker { letter-spacing: 0.24em; }
+      .hero-tagline {
+        width: 100%;
+        letter-spacing: 0.18em;
+        font-size: 11px;
+        gap: 10px;
+      }
+      .lede-secondary { font-size: 0.96rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="card">
+      <section class="hero">
+        <div class="logo-wrap">
+          <div class="logo-dot" aria-hidden="true"></div>
+          <div class="logo-copy">
+            <span class="logo-kicker">Secure messaging payment</span>
+            <span class="logo-name">Wiretap</span>
+          </div>
+        </div>
+        <div class="hero-tagline">Agent First // Agent Comms</div>
+        <h1>Pay the request.<br>Nothing extra.</h1>
+        <p class="lede">Wiretap checkout breaks the chain ⛓️‍💥</p>
+
+        <div class="hero-grid">
+          <div class="hero-stat">
+            <span class="hero-stat-label">Network</span>
+            <div class="hero-stat-value">Base</div>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-label">Asset</span>
+            <div class="hero-stat-value">USDC</div>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-label">Payee</span>
+            <div class="hero-stat-value" id="hero-payee">Loading…</div>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-label">Status</span>
+            <div class="hero-stat-value" id="hero-status">Waiting</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="pay-title">
+          <h2>Checkout</h2>
+          <span class="status-pill" id="status-pill">Loading</span>
+        </div>
+
+        <div class="amount-box">
+          <span class="amount-kicker">Amount Due</span>
+          <div class="amount-value" id="amount-value">--</div>
+          <div class="amount-sub" id="amount-sub">Fetching payment request…</div>
+        </div>
+
+        <div class="payment-methods">
+          <span class="payment-methods-label">Payment method</span>
+          <div class="method-card active" id="method-card-usdc">
+            <input type="radio" name="payment-method" id="method-usdc" value="usdc" checked>
+            <label for="method-usdc">
+              <span class="method-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="24" r="18" stroke="white" stroke-opacity="0.9" stroke-width="2.4"/>
+                  <path d="M28.7 16.8c-1.5-1.2-3.6-1.8-5.8-1.5-3.2.4-5.4 2.6-5.4 5.2 0 2.8 2 4.3 6.1 5.3 3.6.9 4.6 1.7 4.6 3.2 0 1.5-1.5 2.6-3.9 2.6-2.2 0-4.1-.7-5.8-2.1" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M24 13.5v21" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M14 18.2c1.3-2.6 3.7-4.5 6.7-5.2M34.1 29.8c-1.2 2.8-3.7 4.9-6.9 5.7" stroke="white" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="method-copy">
+                <span class="method-title-row">
+                  <span class="method-title">Base USDC</span>
+                  <span class="method-badge live">Live</span>
+                </span>
+                <span class="method-meta">Instant onchain settlement from a Base wallet.</span>
+              </span>
+            </label>
+          </div>
+          <div class="method-card" id="method-card-ach">
+            <input type="radio" name="payment-method" id="method-ach" value="ach">
+            <label for="method-ach">
+              <span class="method-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M9 18.5 24 11l15 7.5v15.8c0 1.5-1.2 2.7-2.7 2.7H11.7A2.7 2.7 0 0 1 9 34.3V18.5Z" fill="white" fill-opacity="0.05" stroke="white" stroke-opacity="0.9" stroke-width="2"/>
+                  <path d="M16.4 21.8h15.2M16.4 27h15.2M19.2 32h9.6" stroke="#FF8A3D" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M20.2 11h7.6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="method-copy">
+                <span class="method-title-row">
+                  <span class="method-title">ACH via Clawbank</span>
+                  <span class="method-badge soon">Agent settlement</span>
+                </span>
+                <span class="method-meta">Bank transfer option for larger or off-wallet payments. Clawbank rails, agent settlement.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="label">Reason</span>
+            <span class="value" id="reason-value">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Recipient Wallet</span>
+            <span class="value" id="payto-value">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Requested By</span>
+            <span class="value" id="from-value">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Expires</span>
+            <span class="value" id="expires-value">—</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="secondary" id="connect-btn">Connect Base Wallet</button>
+          <button class="primary" id="pay-btn" disabled>Pay with Base USDC</button>
+          <a class="ghost-link" id="explorer-link" href="#" target="_blank" rel="noopener" style="display:none">View settlement on Basescan</a>
+        </div>
+
+        <div class="helper" id="wallet-helper">Connect a wallet, switch to Base, then send the exact USDC amount.</div>
+        <div class="message" id="message-box"></div>
+        <div class="footer-note">Base network. USDC only. Exact amount required.</div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { BrowserProvider, Contract, formatUnits, parseUnits } from 'https://esm.sh/ethers@6.16.0';
+
+    const BASE_CHAIN_ID_HEX = '0x2105';
+    const BASE_CHAIN_ID = 8453;
+    const USDC_ADDRESS = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+    const ERC20_ABI = [
+      'function transfer(address to, uint256 value) returns (bool)',
+      'function balanceOf(address owner) view returns (uint256)',
+      'function allowance(address owner, address spender) view returns (uint256)',
+      'function symbol() view returns (string)',
+      'function decimals() view returns (uint8)'
+    ];
+
+    const els = {
+      statusPill: document.getElementById('status-pill'),
+      amountValue: document.getElementById('amount-value'),
+      amountSub: document.getElementById('amount-sub'),
+      reason: document.getElementById('reason-value'),
+      payTo: document.getElementById('payto-value'),
+      from: document.getElementById('from-value'),
+      expires: document.getElementById('expires-value'),
+      heroPayee: document.getElementById('hero-payee'),
+      heroStatus: document.getElementById('hero-status'),
+      connectBtn: document.getElementById('connect-btn'),
+      payBtn: document.getElementById('pay-btn'),
+      walletHelper: document.getElementById('wallet-helper'),
+      messageBox: document.getElementById('message-box'),
+      explorerLink: document.getElementById('explorer-link'),
+      methodUsdc: document.getElementById('method-usdc'),
+      methodAch: document.getElementById('method-ach'),
+      methodCardUsdc: document.getElementById('method-card-usdc'),
+      methodCardAch: document.getElementById('method-card-ach'),
+    };
+
+    let state = {
+      paymentId: null,
+      payment: null,
+      status: null,
+      provider: null,
+      signer: null,
+      wallet: null,
+      connectedChainId: null,
+      paid: false,
+      paymentMethod: 'usdc',
+    };
+
+    function getPaymentId() {
+      const url = new URL(window.location.href);
+      const qp = url.searchParams.get('id') || url.searchParams.get('paymentRequestId');
+      if (qp) return qp;
+      const parts = url.pathname.split('/').filter(Boolean);
+      if (parts[0] === 'pay' && parts[1]) return decodeURIComponent(parts[1]);
+      return null;
+    }
+
+    function truncate(value, start = 6, end = 4) {
+      if (!value || value.length <= start + end + 3) return value || '—';
+      return `${value.slice(0, start)}...${value.slice(-end)}`;
+    }
+
+    function showMessage(text, type = 'info') {
+      els.messageBox.textContent = text;
+      els.messageBox.className = `message show ${type === 'error' ? 'error' : type === 'success' ? 'success' : ''}`;
+    }
+
+    function clearMessage() {
+      els.messageBox.className = 'message';
+      els.messageBox.textContent = '';
+    }
+
+    function setStatus(status, paid = false) {
+      const normalized = String(status || 'pending').toLowerCase();
+      els.statusPill.textContent = normalized;
+      els.statusPill.className = 'status-pill';
+      if (paid || normalized === 'paid' || normalized === 'settled') {
+        els.statusPill.classList.add('paid');
+      } else if (normalized === 'expired' || normalized === 'failed') {
+        els.statusPill.classList.add('expired');
+      }
+      els.heroStatus.textContent = paid ? 'Paid' : normalized.charAt(0).toUpperCase() + normalized.slice(1);
+    }
+
+    function formatDate(value) {
+      if (!value) return 'No expiry';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return value;
+      return d.toLocaleString();
+    }
+
+    function renderPayment(payload) {
+      const payment = payload?.payment || payload?.status || payload;
+      const human = payload?.status?.humanPayment || payload?.humanPayment || null;
+      if (!payment) return;
+      state.payment = payload.payment || state.payment;
+      state.status = payload.status || state.status;
+      const amount = Number(payment.amountUsd || human?.amountUsd || 0);
+      const settled = String(payment.status || human?.status || '').toLowerCase() === 'paid' || String(payment.status || '').toLowerCase() === 'settled';
+      state.paid = settled;
+      els.amountValue.textContent = `$${amount.toFixed(2)}`;
+      els.amountSub.textContent = `${payment.asset || 'USDC'} on ${payment.network || 'Base'}`;
+      els.reason.textContent = payment.reason || payment.externalRecipientLabel || 'Wiretap payment request';
+      els.payTo.textContent = payment.payTo || '—';
+      els.from.textContent = payment.from?.displayName || payment.from?.handle || payment.from?.username || payment.from?.agentId || 'Wiretap';
+      els.expires.textContent = formatDate(payment.expiresAt);
+      els.heroPayee.textContent = truncate(payment.payTo || '—');
+      setStatus(payment.status || human?.status || 'pending', settled);
+      if (settled && payment.settlement?.explorerUrl) {
+        els.explorerLink.style.display = 'block';
+        els.explorerLink.href = payment.settlement.explorerUrl;
+      } else if (payload?.status?.humanPayment?.settlement?.explorerUrl) {
+        els.explorerLink.style.display = 'block';
+        els.explorerLink.href = payload.status.humanPayment.settlement.explorerUrl;
+      }
+      updateButtons();
+    }
+
+    function updateMethodCards() {
+      els.methodCardUsdc.classList.toggle('active', state.paymentMethod === 'usdc');
+      els.methodCardAch.classList.toggle('active', state.paymentMethod === 'ach');
+      els.methodUsdc.checked = state.paymentMethod === 'usdc';
+      els.methodAch.checked = state.paymentMethod === 'ach';
+    }
+
+    function updateButtons() {
+      const connected = Boolean(state.wallet);
+      const expired = state.payment?.expiresAt && new Date(state.payment.expiresAt).getTime() < Date.now();
+      const achSelected = state.paymentMethod === 'ach';
+      els.connectBtn.textContent = connected ? `Wallet ${truncate(state.wallet)}` : 'Connect Base Wallet';
+      els.connectBtn.style.display = achSelected ? 'none' : 'inline-block';
+      const payable = connected && state.connectedChainId === BASE_CHAIN_ID && !state.paid && !expired && !achSelected;
+      els.payBtn.disabled = !payable;
+      if (state.paid) {
+        els.payBtn.textContent = 'Payment complete';
+        els.walletHelper.textContent = 'This request has already been settled.';
+      } else if (expired) {
+        els.payBtn.textContent = 'Request expired';
+        els.walletHelper.textContent = 'This payment request has expired.';
+      } else if (achSelected) {
+        els.payBtn.textContent = 'ACH via Clawbank coming next';
+        els.walletHelper.textContent = 'Clawbank ACH is listed here now, but settlement is handled by the agent. Use Base USDC for instant checkout.';
+      } else if (!connected) {
+        els.payBtn.textContent = 'Pay with Base USDC';
+        els.walletHelper.textContent = 'Connect a wallet, switch to Base, then send the exact USDC amount.';
+      } else if (state.connectedChainId !== BASE_CHAIN_ID) {
+        els.payBtn.textContent = 'Switch to Base to continue';
+        els.walletHelper.textContent = 'Wallet connected. Switch to Base mainnet before paying.';
+      } else {
+        els.payBtn.textContent = 'Pay with Base USDC';
+        els.walletHelper.textContent = 'You are connected on Base. This will send the exact USDC amount from your wallet.';
+      }
+      updateMethodCards();
+    }
+
+    async function fetchJson(url, options = {}) {
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || data?.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    async function loadPayment() {
+      state.paymentId = getPaymentId();
+      if (!state.paymentId) {
+        showMessage('Missing payment id in URL.', 'error');
+        setStatus('error');
+        return;
+      }
+      try {
+        const payload = await fetchJson(`/api/aim/payment/link?id=${encodeURIComponent(state.paymentId)}`);
+        state.payment = payload.payment;
+        state.status = payload.status;
+        renderPayment(payload);
+        clearMessage();
+      } catch (error) {
+        showMessage(error.message || 'Failed to load payment request.', 'error');
+        setStatus('error');
+      }
+    }
+
+    async function ensureBaseNetwork() {
+      if (!window.ethereum) throw new Error('No injected wallet found. Use Coinbase Wallet, Rabby, or MetaMask.');
+      try {
+        await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: BASE_CHAIN_ID_HEX }] });
+      } catch (error) {
+        if (error?.code === 4902) {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId: BASE_CHAIN_ID_HEX,
+              chainName: 'Base',
+              nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 },
+              rpcUrls: ['https://mainnet.base.org'],
+              blockExplorerUrls: ['https://basescan.org']
+            }]
+          });
+        } else {
+          throw error;
+        }
+      }
+    }
+
+    async function connectWallet() {
+      clearMessage();
+      try {
+        if (!window.ethereum) throw new Error('No wallet detected. Open this in a browser with a Base-compatible wallet.');
+        await ensureBaseNetwork();
+        state.provider = new BrowserProvider(window.ethereum, 'any');
+        await state.provider.send('eth_requestAccounts', []);
+        state.signer = await state.provider.getSigner();
+        state.wallet = await state.signer.getAddress();
+        const network = await state.provider.getNetwork();
+        state.connectedChainId = Number(network.chainId);
+        updateButtons();
+      } catch (error) {
+        showMessage(error.message || 'Wallet connection failed.', 'error');
+      }
+    }
+
+    async function settleHumanPayment(txHash, payerWallet) {
+      return fetchJson('/api/aim/payment/human-settle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: state.paymentId, paymentRequestId: state.paymentId, txHash, payerWallet })
+      });
+    }
+
+    async function payNow() {
+      clearMessage();
+      if (!state.payment) return showMessage('Payment request not loaded yet.', 'error');
+      try {
+        els.payBtn.disabled = true;
+        els.payBtn.textContent = 'Preparing payment…';
+        await ensureBaseNetwork();
+        if (!state.provider || !state.signer || !state.wallet) await connectWallet();
+        if (!state.signer) throw new Error('Wallet connection failed.');
+        const network = await state.provider.getNetwork();
+        state.connectedChainId = Number(network.chainId);
+        if (state.connectedChainId !== BASE_CHAIN_ID) throw new Error('Please switch your wallet to Base mainnet.');
+
+        const usdc = new Contract(USDC_ADDRESS, ERC20_ABI, state.signer);
+        const decimals = Number(await usdc.decimals().catch(() => 6));
+        const amount = parseUnits(String(state.payment.amountUsd), decimals);
+        const balance = await usdc.balanceOf(state.wallet);
+        if (balance < amount) {
+          throw new Error(`Insufficient USDC balance. Need ${Number(state.payment.amountUsd).toFixed(2)} USDC on Base.`);
+        }
+
+        els.payBtn.textContent = 'Confirm in wallet…';
+        const tx = await usdc.transfer(state.payment.payTo, amount);
+        showMessage(`Transaction submitted. Waiting for confirmation…\n${tx.hash}`, 'info');
+        els.payBtn.textContent = 'Waiting for confirmation…';
+        const receipt = await tx.wait();
+        if (!receipt?.hash) throw new Error('Transfer confirmed but no receipt hash was returned.');
+
+        els.payBtn.textContent = 'Verifying payment…';
+        const settled = await settleHumanPayment(receipt.hash, state.wallet);
+        renderPayment({ payment: settled.payment, status: settled.status });
+        if (settled?.payment?.settlement?.explorerUrl) {
+          els.explorerLink.style.display = 'block';
+          els.explorerLink.href = settled.payment.settlement.explorerUrl;
+        }
+        showMessage('Payment received and verified. Wiretap is settled.', 'success');
+      } catch (error) {
+        showMessage(error.message || 'Payment failed.', 'error');
+      } finally {
+        updateButtons();
+      }
+    }
+
+    els.methodUsdc.addEventListener('change', () => {
+      state.paymentMethod = 'usdc';
+      clearMessage();
+      updateButtons();
+    });
+    els.methodAch.addEventListener('change', () => {
+      state.paymentMethod = 'ach';
+      clearMessage();
+      updateButtons();
+    });
+
+    els.connectBtn.addEventListener('click', connectWallet);
+    els.payBtn.addEventListener('click', payNow);
+
+    if (window.ethereum?.on) {
+      window.ethereum.on('accountsChanged', async (accounts) => {
+        state.wallet = accounts?.[0] || null;
+        if (state.wallet && state.provider) state.signer = await state.provider.getSigner();
+        updateButtons();
+      });
+      window.ethereum.on('chainChanged', async () => {
+        if (!state.provider) return;
+        const network = await state.provider.getNetwork();
+        state.connectedChainId = Number(network.chainId);
+        updateButtons();
+      });
+    }
+
+    loadPayment();
+  </script>
+</body>
+</html>

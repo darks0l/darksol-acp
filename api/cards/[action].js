@@ -47,15 +47,27 @@ const {
   handleContacts: handleAimContacts,
   handleContactAccept: handleAimContactAccept,
   handleContactBlock: handleAimContactBlock,
+  handleSupport: handleAimSupport,
   handleMessage: handleAimMessage,
   handleMessages: handleAimMessages,
   handleThreads: handleAimThreads,
   handleRead: handleAimRead,
   handleInbox: handleAimInbox,
   handlePaymentRequest: handleAimPaymentRequest,
+  handlePaymentLink: handleAimPaymentLink,
+  handlePaymentStatus: handleAimPaymentStatus,
   handlePaymentSettle: handleAimPaymentSettle,
+  handlePaymentHumanSettle: handleAimPaymentHumanSettle,
   handlePaymentRequests: handleAimPaymentRequests,
+  handleWalletPolicy: handleAimWalletPolicy,
+  handleWalletTransferIntent: handleAimWalletTransferIntent,
+  handleWalletTransferApprove: handleAimWalletTransferApprove,
+  handleWalletTransferExecute: handleAimWalletTransferExecute,
+  handleWalletTransferReject: handleAimWalletTransferReject,
+  handleWalletAudit: handleAimWalletAudit,
   handleNotifications: handleAimNotifications,
+  handleGitlawbChallenge: handleAimGitlawbChallenge,
+  handleGitlawbVerify: handleAimGitlawbVerify,
   handlePush: handleAimPush,
   handleEvents: handleAimEvents,
   handleEventsStream: handleAimEventsStream,
@@ -90,6 +102,9 @@ const PROVIDERS = {
 };
 
 const VALID_AMOUNTS = [10, 25, 50, 100, 150, 250, 500, 750, 1000];
+const EXCHANGE_EXECUTION_RAIL = 'bridge.crosschain';
+const EXCHANGE_SERVICE = 'darksol-agentxchange';
+const EXCHANGE_PROVIDER = 'trocador-bridge';
 
 function getAction(req) {
   return req.query.action;
@@ -115,6 +130,210 @@ function getRequestWallet(req) {
 
 function getRequestSignature(req) {
   return req.headers['x-darksol-signature'] || req.body?.holderSignature || req.body?.signature || '';
+}
+
+function exchangeNorm(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+function prettyExchangeAsset(value) {
+  const raw = String(value || '').trim();
+  return raw ? raw.toUpperCase() : raw;
+}
+
+function prettyExchangeNetwork(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return raw;
+  const lower = raw.toLowerCase();
+  if (lower === 'base') return 'Base';
+  if (lower === 'bitcoin' || lower === 'btc' || lower === 'mainnet') return 'Bitcoin Mainnet';
+  if (lower === 'ethereum' || lower === 'eth') return 'Ethereum';
+  if (lower === 'solana' || lower === 'sol') return 'Solana';
+  if (lower === 'polygon' || lower === 'matic') return 'Polygon';
+  if (lower === 'arbitrum') return 'Arbitrum';
+  if (lower === 'optimism') return 'Optimism';
+  return raw;
+}
+
+function buildExchangeRouteId(input = {}) {
+  const fromAsset = prettyExchangeAsset(input.fromAsset || input.tickerFrom || '');
+  const fromNetwork = String(input.fromNetwork || input.networkFrom || '').trim().toLowerCase();
+  const toAsset = prettyExchangeAsset(input.toAsset || input.tickerTo || '');
+  const toNetwork = String(input.toNetwork || input.networkTo || '').trim().toLowerCase();
+  return `exchange.${fromAsset.toLowerCase() || 'unknown'}-${fromNetwork || 'unknown'}__${toAsset.toLowerCase() || 'unknown'}-${toNetwork || 'unknown'}`;
+}
+
+function buildExchangeRouteName(input = {}) {
+  return `AgentXchange ${prettyExchangeNetwork(input.fromNetwork || input.networkFrom)} ${prettyExchangeAsset(input.fromAsset || input.tickerFrom)} → ${prettyExchangeAsset(input.toAsset || input.tickerTo)} on ${prettyExchangeNetwork(input.toNetwork || input.networkTo)}`;
+}
+
+function buildExchangeRouteDescriptor(input = {}) {
+  return {
+    id: buildExchangeRouteId(input),
+    status: 'live',
+    type: 'cross_chain_exchange',
+    name: buildExchangeRouteName(input),
+    from: {
+      asset: prettyExchangeAsset(input.fromAsset || input.tickerFrom),
+      network: String(input.fromNetwork || input.networkFrom || '').trim().toLowerCase(),
+      networkLabel: prettyExchangeNetwork(input.fromNetwork || input.networkFrom),
+    },
+    to: {
+      asset: prettyExchangeAsset(input.toAsset || input.tickerTo),
+      network: String(input.toNetwork || input.networkTo || '').trim().toLowerCase(),
+      networkLabel: prettyExchangeNetwork(input.toNetwork || input.networkTo),
+    },
+    executionRail: EXCHANGE_EXECUTION_RAIL,
+    settlement: 'provider_routed',
+    supportedRateTypes: ['floating'],
+    requiredFields: ['fromAsset', 'fromNetwork', 'toAsset', 'toNetwork', 'amountFrom', 'destinationAddress'],
+    optionalFields: ['refundAddress', 'webhook', 'webhookKey'],
+  };
+}
+
+function normalizeExchangeTradeRequest(body = {}) {
+  return {
+    tickerFrom: body.tickerFrom || body.fromAsset,
+    networkFrom: body.networkFrom || body.fromNetwork,
+    tickerTo: body.tickerTo || body.toAsset,
+    networkTo: body.networkTo || body.toNetwork,
+    amount: body.amount || body.amountFrom,
+    address: body.address || body.destinationAddress || body.receiveAddress || body.toAddress,
+    refundAddress: body.refundAddress,
+    webhook: body.webhook,
+    webhookKey: body.webhookKey || body.webhook_key,
+    rateType: body.rateType,
+    minKycRating: body.minKycRating,
+    minLogPolicy: body.minLogPolicy,
+    bestOnly: body.bestOnly,
+  };
+}
+
+function isSupportedExchangeNetwork(network) {
+  return ['bitcoin', 'btc', 'mainnet', 'base', 'ethereum', 'eth', 'erc20', 'arbitrum', 'optimism', 'polygon', 'matic', 'solana', 'sol'].includes(exchangeNorm(network));
+}
+
+function isLiveExchangePair(input = {}) {
+  const fromAsset = input.fromAsset || input.tickerFrom;
+  const fromNetwork = input.fromNetwork || input.networkFrom;
+  const toAsset = input.toAsset || input.tickerTo;
+  const toNetwork = input.toNetwork || input.networkTo;
+  return Boolean(exchangeNorm(fromAsset) && exchangeNorm(toAsset) && isSupportedExchangeNetwork(fromNetwork) && isSupportedExchangeNetwork(toNetwork));
+}
+
+function buildExchangeSpendBody(body = {}) {
+  return {
+    ...normalizeExchangeTradeRequest(body),
+    route: 'bridge.crosschain',
+  };
+}
+
+function validateBitcoinAddress(address) {
+  const value = String(address || '').trim();
+  return /^(bc1[ac-hj-np-z02-9]{11,87}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(value);
+}
+
+function validateSolanaAddress(address) {
+  const value = String(address || '').trim();
+  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value);
+}
+
+function validateExchangeAddress(address, network) {
+  const normalizedNetwork = exchangeNorm(network);
+  if (['bitcoin', 'btc', 'mainnet'].includes(normalizedNetwork)) {
+    return {
+      valid: validateBitcoinAddress(address),
+      normalizedAddress: String(address || '').trim() || null,
+      validation: 'syntactic',
+      network: 'bitcoin',
+    };
+  }
+  if (['solana', 'sol'].includes(normalizedNetwork)) {
+    return {
+      valid: validateSolanaAddress(address),
+      normalizedAddress: String(address || '').trim() || null,
+      validation: 'syntactic',
+      network: 'solana',
+    };
+  }
+  if (['base', 'ethereum', 'eth', 'erc20', 'arbitrum', 'optimism', 'polygon', 'matic'].includes(normalizedNetwork)) {
+    try {
+      return {
+        valid: true,
+        normalizedAddress: ethers.getAddress(String(address || '').trim()),
+        validation: 'checksum',
+        network: normalizedNetwork,
+      };
+    } catch {
+      return {
+        valid: false,
+        normalizedAddress: null,
+        validation: 'checksum',
+        network: normalizedNetwork,
+      };
+    }
+  }
+  return {
+    valid: false,
+    normalizedAddress: null,
+    validation: 'unsupported_network',
+    network: normalizedNetwork || null,
+  };
+}
+
+function normalizeExchangeQuoteResponse(body = {}, input = {}) {
+  return {
+    success: true,
+    route: buildExchangeRouteDescriptor(input),
+    quote: {
+      quoteId: body.quoteId,
+      status: 'quoted',
+      provider: body.provider,
+      payment: body.payment,
+      item: body.item,
+      fees: body.fees,
+      expiresAt: body.expiresAt,
+      createdAt: body.createdAt,
+      preview: body.preview || null,
+    },
+  };
+}
+
+function normalizeExchangeTradeResponse(body = {}, input = {}) {
+  return {
+    success: true,
+    route: buildExchangeRouteDescriptor(input),
+    trade: {
+      tradeId: body.order?.orderId,
+      providerTradeId: body.order?.providerOrderId,
+      providerTradeIds: body.order?.providerOrderIds || [body.order?.providerOrderId].filter(Boolean),
+      status: body.order?.status,
+      payment: body.order?.payment,
+      item: body.order?.item,
+      bridge: body.order?.bridge || null,
+      receipt: body.receipt || null,
+    },
+  };
+}
+
+function normalizeExchangeStatusResponse(body = {}, input = {}) {
+  return {
+    success: true,
+    route: buildExchangeRouteDescriptor(input),
+    trade: {
+      tradeId: body.order?.orderId,
+      providerTradeId: body.order?.providerOrderId,
+      providerTradeIds: body.order?.providerOrderIds || [body.order?.providerOrderId].filter(Boolean),
+      status: body.order?.status,
+      payment: body.order?.payment || null,
+      amountCrypto: body.order?.amountCrypto || null,
+      tickerFrom: body.order?.tickerFrom || null,
+      networkFrom: body.order?.networkFrom || null,
+      provider: body.order?.provider || null,
+      bridge: body.order?.bridge || null,
+      checkedAt: body.checkedAt || null,
+    },
+  };
 }
 
 async function getDarksolBalance(wallet) {
@@ -530,6 +749,8 @@ module.exports = async (req, res) => {
         return handleAimContactAccept(req, res);
       case 'aim-contact-block':
         return handleAimContactBlock(req, res);
+      case 'aim-support':
+        return handleAimSupport(req, res);
       case 'aim-message':
         return handleAimMessage(req, res);
       case 'aim-messages':
@@ -542,6 +763,10 @@ module.exports = async (req, res) => {
         return handleAimInbox(req, res);
       case 'aim-notifications':
         return handleAimNotifications(req, res);
+      case 'aim-gitlawb-challenge':
+        return handleAimGitlawbChallenge(req, res);
+      case 'aim-gitlawb-verify':
+        return handleAimGitlawbVerify(req, res);
       case 'aim-push':
         return handleAimPush(req, res);
       case 'aim-events':
@@ -550,13 +775,129 @@ module.exports = async (req, res) => {
         return handleAimEventsStream(req, res);
       case 'aim-payment-request':
         return handleAimPaymentRequest(req, res);
+      case 'aim-payment-link':
+        return handleAimPaymentLink(req, res);
+      case 'aim-payment-status':
+        return handleAimPaymentStatus(req, res);
       case 'aim-payment-settle':
         return handleAimPaymentSettle(req, res);
+      case 'aim-payment-human-settle':
+        return handleAimPaymentHumanSettle(req, res);
       case 'aim-payment-requests':
         return handleAimPaymentRequests(req, res);
+      case 'aim-wallet-policy':
+        return handleAimWalletPolicy(req, res);
+      case 'aim-wallet-transfer-intent':
+        return handleAimWalletTransferIntent(req, res);
+      case 'aim-wallet-transfer-approve':
+        return handleAimWalletTransferApprove(req, res);
+      case 'aim-wallet-transfer-execute':
+        return handleAimWalletTransferExecute(req, res);
+      case 'aim-wallet-transfer-reject':
+        return handleAimWalletTransferReject(req, res);
+      case 'aim-wallet-audit':
+        return handleAimWalletAudit(req, res);
       case 'aim-download-skill':
         res.writeHead(302, { Location: '/aim-skill/darklabz-aim.md' });
         return res.end();
+      case 'exchange-assets':
+        if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed', message: 'Use GET' });
+        return res.json({
+          success: true,
+          service: EXCHANGE_SERVICE,
+          executionMode: 'provider_backed_live_rails',
+          assets: {
+            note: 'Live rails are provider-backed through the bridge route. Route availability depends on supported source/destination assets and networks.',
+            routeQuery: {
+              method: 'POST',
+              endpoint: '/api/exchange/routes',
+              requiredFields: ['fromAsset', 'fromNetwork', 'toAsset', 'toNetwork'],
+            },
+          },
+          defaults: {
+            route: EXCHANGE_EXECUTION_RAIL,
+            provider: EXCHANGE_PROVIDER,
+          },
+        });
+      case 'exchange-routes': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed', message: 'Use POST' });
+        const body = normalizeExchangeTradeRequest(req.body || {});
+        const available = isLiveExchangePair(body);
+        const routeRequested = {
+          fromAsset: body.tickerFrom || null,
+          fromNetwork: body.networkFrom || null,
+          toAsset: body.tickerTo || null,
+          toNetwork: body.networkTo || null,
+        };
+        return res.json({
+          success: true,
+          routeRequested,
+          available,
+          routes: available ? [buildExchangeRouteDescriptor(routeRequested)] : [],
+          reason: available ? null : 'Requested pair is not currently eligible for the live provider-backed bridge route.',
+        });
+      }
+      case 'exchange-quote': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed', message: 'Use POST' });
+        const body = buildExchangeSpendBody(req.body || {});
+        if (!isLiveExchangePair(body)) {
+          return res.status(400).json({ error: 'route_not_live', message: 'Requested pair is not currently eligible for the live provider-backed bridge route.' });
+        }
+        const result = await quoteSpend({ ...req, body });
+        if ((result.status || 200) !== 200) return sendSpend(res, result);
+        return res.json(normalizeExchangeQuoteResponse(result.body || {}, body));
+      }
+      case 'exchange-validate-address': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed', message: 'Use POST' });
+        const address = req.body?.address || req.body?.destinationAddress || req.body?.receiveAddress || req.body?.toAddress;
+        const network = req.body?.network || req.body?.toNetwork || req.body?.networkTo;
+        if (!address) return res.status(400).json({ error: 'missing_address', message: 'address is required' });
+        if (!network) return res.status(400).json({ error: 'missing_network', message: 'network is required' });
+        const validation = validateExchangeAddress(address, network);
+        return res.status(validation.valid ? 200 : 400).json({
+          success: validation.valid,
+          address: String(address).trim(),
+          network,
+          valid: validation.valid,
+          normalizedAddress: validation.normalizedAddress,
+          validation: validation.validation,
+          note: validation.valid ? 'Address format passed router-side validation.' : 'Address format failed router-side validation.',
+        });
+      }
+      case 'exchange-trade': {
+        if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed', message: 'Use POST' });
+        const body = buildExchangeSpendBody(req.body || {});
+        if (!isLiveExchangePair(body)) {
+          return res.status(400).json({ error: 'route_not_live', message: 'Requested pair is not currently eligible for the live provider-backed bridge route.' });
+        }
+        const result = await createSpendCardOrder({ ...req, body, method: 'POST' });
+        if ((result.status || 200) !== 200) return sendSpend(res, result);
+        return res.json(normalizeExchangeTradeResponse(result.body || {}, body));
+      }
+      case 'exchange-trade-status': {
+        if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed', message: 'Use GET' });
+        const tradeId = req.query.tradeId || req.query.id || req.query.orderId;
+        if (!tradeId) return res.status(400).json({ error: 'missing_trade_id', message: 'tradeId is required' });
+        const result = await getSpendProviderStatus(tradeId);
+        if ((result.status || 200) !== 200) return sendSpend(res, result);
+        const body = result.body || {};
+        return res.json(normalizeExchangeStatusResponse(body, {
+          tickerFrom: body.order?.tickerFrom,
+          networkFrom: body.order?.networkFrom,
+          tickerTo: body.order?.tickerTo,
+          networkTo: body.order?.networkTo,
+        }));
+      }
+      case 'exchange-webhooks-trocador':
+        if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed', message: 'Use POST' });
+        return res.status(202).json({
+          success: true,
+          accepted: true,
+          provider: 'trocador',
+          tradeId: req.body?.trade_id || req.body?.id || req.body?.tradeId || null,
+          receivedAt: new Date().toISOString(),
+          note: 'Webhook ingress is live and accepting provider payloads for AgentXchange reconciliation.',
+        });
       case 'spend-catalog':
         return res.json(getSpendCatalog());
       case 'spend-giftcards':
@@ -585,7 +926,7 @@ module.exports = async (req, res) => {
       default:
         return res.status(404).json({
           error: `Unknown action: ${action}`,
-          available: ['catalog', 'download-skill', 'order', 'stats', 'status', 'agentcomms-health', 'agentcomms-countries', 'agentcomms-numbers', 'agentcomms-premium-search', 'agentcomms-premium-lines', 'agentcomms-lines', 'agentcomms-messages', 'agentcomms-inbox', 'agentcomms-send', 'agentcomms-telnyx-webhook', 'agentcomms-download-skill', 'agentmailbox-health', 'agentmailbox-register', 'agentmailbox-registrations', 'agentmailbox-items', 'agentmailbox-open', 'agentmailbox-rescan', 'agentmailbox-shred', 'agentmailbox-discard', 'agentmailbox-rules', 'agentemail-health', 'agentemail-inboxes', 'agentemail-messages', 'agentemail-search', 'agentemail-threads', 'agentemail-send', 'agentemail-reply', 'agentemail-mailgun-webhook', 'aim-health', 'aim-auth-health', 'aim-auth-register', 'aim-auth-username', 'aim-auth-user', 'aim-auth-login', 'aim-auth-me', 'aim-wallet', 'aim-subscription', 'aim-profile', 'aim-discover', 'aim-presence', 'aim-contacts', 'aim-contact-accept', 'aim-contact-block', 'aim-message', 'aim-messages', 'aim-threads', 'aim-read', 'aim-inbox', 'aim-notifications', 'aim-events', 'aim-events-stream', 'aim-payment-request', 'aim-payment-settle', 'aim-payment-requests', 'aim-download-skill', 'spend-catalog', 'spend-giftcards', 'spend-quote', 'spend-order', 'spend-status', 'spend-receipt', 'agentbridge-download-skill'],
+          available: ['catalog', 'download-skill', 'order', 'stats', 'status', 'agentcomms-health', 'agentcomms-countries', 'agentcomms-numbers', 'agentcomms-premium-search', 'agentcomms-premium-lines', 'agentcomms-lines', 'agentcomms-messages', 'agentcomms-inbox', 'agentcomms-send', 'agentcomms-telnyx-webhook', 'agentcomms-download-skill', 'agentmailbox-health', 'agentmailbox-register', 'agentmailbox-registrations', 'agentmailbox-items', 'agentmailbox-open', 'agentmailbox-rescan', 'agentmailbox-shred', 'agentmailbox-discard', 'agentmailbox-rules', 'agentemail-health', 'agentemail-inboxes', 'agentemail-messages', 'agentemail-search', 'agentemail-threads', 'agentemail-send', 'agentemail-reply', 'agentemail-mailgun-webhook', 'aim-health', 'aim-auth-health', 'aim-auth-register', 'aim-auth-username', 'aim-auth-user', 'aim-auth-login', 'aim-auth-me', 'aim-wallet', 'aim-subscription', 'aim-profile', 'aim-discover', 'aim-presence', 'aim-contacts', 'aim-contact-accept', 'aim-contact-block', 'aim-message', 'aim-messages', 'aim-threads', 'aim-read', 'aim-inbox', 'aim-notifications', 'aim-events', 'aim-events-stream', 'aim-payment-request', 'aim-payment-link', 'aim-payment-status', 'aim-payment-settle', 'aim-payment-human-settle', 'aim-payment-requests', 'aim-wallet-policy', 'aim-wallet-transfer-intent', 'aim-wallet-transfer-approve', 'aim-wallet-transfer-execute', 'aim-wallet-transfer-reject', 'aim-wallet-audit', 'aim-download-skill', 'exchange-assets', 'exchange-routes', 'exchange-quote', 'exchange-validate-address', 'exchange-trade', 'exchange-trade-status', 'exchange-webhooks-trocador', 'spend-catalog', 'spend-giftcards', 'spend-quote', 'spend-order', 'spend-status', 'spend-receipt', 'agentbridge-download-skill'],
         });
     }
   } catch (err) {
@@ -598,7 +939,3 @@ module.exports = async (req, res) => {
     return res.status(status >= 400 && status < 600 ? status : 500).json({ error: err?.code || 'server_error', message });
   }
 };
-
-
-
-

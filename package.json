@@ -31,6 +31,7 @@
     "public/agentcomms.html",
     "public/agentemail.html",
     "public/aim.html",
+    "public/pay.html",
     "public/agentcomms-skill/**",
     "public/aim-skill/**",
     "public/earn.html",
